@@ -1,1559 +1,716 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0c">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Party Bowl">
-  <title>Party Bowl</title>
-
-  <!-- Inline Data-URI SVG App Icon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%230a0a0c'/%3E%3Crect x='14' y='14' width='164' height='164' rx='36' fill='url(%23g)'/%3E%3Cpath d='M46 94h100c0 30-22 52-50 52S46 124 46 94z' fill='%23ffffff'/%3E%3Crect x='42' y='86' width='108' height='12' rx='6' fill='%23f4f4f5'/%3E%3Crect x='108' y='44' width='10' height='50' rx='5' transform='rotate(24 113 69)' fill='%23fde047'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%230a0a0c'/%3E%3Crect x='14' y='14' width='164' height='164' rx='36' fill='url(%23g)'/%3E%3Cpath d='M46 94h100c0 30-22 52-50 52S46 124 46 94z' fill='%23ffffff'/%3E%3Crect x='42' y='86' width='108' height='12' rx='6' fill='%23f4f4f5'/%3E%3Crect x='108' y='44' width='10' height='50' rx='5' transform='rotate(24 113 69)' fill='%23fde047'/%3E%3C/svg%3E">
-
-  <!-- Inline Data-URI Web App Manifest for Standalone PWA Installation -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Party%20Bowl%22%2C%22short_name%22%3A%22Party%20Bowl%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%230a0a0c%22%2C%22theme_color%22%3A%22%230a0a0c%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'44'%2520fill%3D'%25238b5cf6'%2F%253E%253Cpath%2520d%3D'M46%252094h100c0%252030-22%252052-50%252052S46%2520124%252046%252094z'%2520fill%3D'%2523ffffff'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Party Bowl PWA</title>
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
+    :root {
+      --bg: #0b0f19;
+      --card: #141c2f;
+      --card-border: #263354;
+      --text: #f3f6fc;
+      --muted: #9aa7c2;
+      --accent: #4f8cff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
     }
-
-    html, body {
-      width: 100%;
-      min-height: 100%;
-      background-color: #0a0a0c;
-      color: #f4f4f5;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      overflow-x: hidden;
-    }
-
-    /* Compact Mobile-First Container with 110px Bottom Clearance */
-    .app-container {
-      width: 100%;
-      max-width: 440px;
-      background-color: #111115;
-      border: 1px solid #27272a;
-      border-radius: 24px;
-      margin: 10px 12px;
-      padding: 14px 14px 110px 14px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    .app {
+      min-height: 100dvh;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
-
-    .top-accent {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6, #ec4899, #f59e0b);
-    }
-
-    /* Header */
-    .header {
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-top: 2px;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
-    }
-
-    .brand-info {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      line-height: 1.2;
-    }
-
-    .bowl-counter {
-      font-size: 12px;
-      font-weight: 500;
-      color: #a1a1aa;
-      margin-top: 1px;
-    }
-
-    .btn-reset-game {
-      background-color: #18181b;
-      color: #a1a1aa;
-      border: 1px solid #3f3f46;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .btn-reset-game:active {
-      background-color: #27272a;
-      color: #ffffff;
-    }
-
-    /* Set Selector Segmented Control */
-    .set-selector {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      background-color: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 14px;
-      padding: 4px;
-    }
-
-    .set-btn {
-      background-color: transparent;
-      color: #a1a1aa;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 7px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .set-btn:active {
-      transform: scale(0.97);
-    }
-
-    .set-btn.active {
-      background-color: #27272a;
-      color: #ffffff;
-      border-color: #52525b;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    }
-
-    /* Timer Bar */
-    .timer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background-color: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 16px;
-      padding: 6px 10px;
       gap: 8px;
     }
-
-    .timer-display {
-      font-size: 26px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #10b981;
-      min-width: 44px;
+    .title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .pill {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #111829;
+      border: 1px solid var(--card-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .set-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .set-btn {
+      background: #111829;
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .set-btn.active {
+      background: rgba(79, 140, 255, 0.18);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 8px 6px;
       text-align: center;
-      line-height: 1;
-      transition: color 0.2s ease;
     }
-
-    .timer-display.warning {
-      color: #f59e0b;
-    }
-
-    .timer-display.urgent {
-      color: #f43f5e;
-      animation: pulse 0.8s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-    }
-
-    .timer-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-timer-toggle {
-      background-color: #27272a;
-      color: #f4f4f5;
-      border: 1px solid #3f3f46;
-      border-radius: 12px;
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn-timer-toggle:active {
-      transform: scale(0.96);
-    }
-
-    .btn-timer-toggle.running {
-      background-color: #3f3f46;
-      border-color: #52525b;
-    }
-
-    .btn-timer-reset {
-      background-color: #27272a;
-      color: #d4d4d8;
-      border: 1px solid #3f3f46;
-      border-radius: 12px;
-      width: 34px;
-      height: 34px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .btn-timer-reset:active {
-      transform: scale(0.94);
-    }
-
-    /* Progress Bar */
-    .progress-track {
-      width: 100%;
-      height: 3px;
-      background-color: #27272a;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: -4px;
-    }
-
-    .progress-fill {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, #10b981, #06b6d4);
-      transition: width 1s linear;
-    }
-
-    /* Main Card */
+    .stat .val { font-size: 1.15rem; font-weight: 800; }
+    .stat .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
     .card {
-      width: 100%;
-      min-height: 185px;
-      background-color: #18181b;
-      border: 1px solid #27272a;
+      flex: 1;
+      min-height: 250px;
+      background: linear-gradient(180deg, #18223a 0%, #111829 100%);
+      border: 1px solid var(--card-border);
       border-radius: 20px;
-      padding: 20px 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      cursor: default;
-      user-select: none;
-      transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+      gap: 12px;
+      position: relative;
     }
-
-    .card.interactive {
-      cursor: pointer;
-      border-color: #3f3f46;
+    .cat-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #9ec2ff;
+      background: rgba(79, 140, 255, 0.16);
+      border: 1px solid rgba(79, 140, 255, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
     }
-
-    .card.interactive:active {
-      transform: scale(0.985);
-      background-color: #1f1f24;
-    }
-
-    .name-display {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-      color: #ffffff;
+    .word {
+      font-size: clamp(1.65rem, 7vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.15;
       word-break: break-word;
-      max-width: 100%;
     }
-
-    .name-display.celebrity {
-      font-size: 32px;
-      line-height: 1.18;
+    .sub {
+      font-size: 0.9rem;
+      color: var(--muted);
     }
-
-    .sub-hint {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #a1a1aa;
-      line-height: 1.35;
-    }
-
-    .btn-play-again {
-      margin-top: 14px;
-      padding: 10px 20px;
-      border-radius: 12px;
-      border: none;
-      background-color: #10b981;
-      color: #0a0a0c;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0.5; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .pop {
-      animation: popIn 0.18s ease-out;
-    }
-
-    /* Score Row */
-    .score-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #a1a1aa;
-      padding: 2px 0;
-    }
-
-    .score-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .score-item strong {
-      color: #ffffff;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .dot.got { background-color: #10b981; }
-    .dot.skip { background-color: #f59e0b; }
-
-    .skips-pill {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background-color: #18181b;
-      border: 1px solid #3f3f46;
-      color: #fcd34d;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .skips-pill strong {
-      color: #ffffff;
-    }
-
-    .skips-pill.empty {
-      border-color: rgba(244, 63, 94, 0.45);
-      background-color: rgba(244, 63, 94, 0.14);
-      color: #fda4af;
-    }
-
-    /* No Skips Notice */
-    .no-skips-notice {
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: #fda4af;
-      background-color: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      border-radius: 999px;
-      padding: 4px 10px;
-      align-self: center;
-    }
-
-    /* Action Buttons */
-    .actions {
+    .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 2px;
     }
-
-    .btn-action {
-      border-radius: 16px;
-      padding: 13px 10px;
-      font-size: 14px;
-      font-weight: 800;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn-action:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
-    .btn-action:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
-
-    .btn-skip {
-      background-color: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fcd34d;
-    }
-
-    .btn-got {
-      background-color: #10b981;
-      border: 1px solid #10b981;
-      color: #0a0a0c;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
-    }
-
-    /* Overlay Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 320px;
-      background-color: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 24px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
-    }
-
-    .modal-emoji {
-      font-size: 46px;
-      line-height: 1;
-      margin-bottom: 10px;
-    }
-
-    .modal-title {
-      font-size: 24px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 6px;
-    }
-
-    .modal-text {
-      font-size: 14px;
-      color: #a1a1aa;
-      margin-bottom: 20px;
-      line-height: 1.4;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-modal {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 14px;
+    .btn {
       border: none;
-      background-color: #10b981;
-      color: #0a0a0c;
-      font-size: 15px;
+      border-radius: 14px;
+      padding: 15px 12px;
+      font-size: 1rem;
       font-weight: 800;
+      color: #fff;
       cursor: pointer;
     }
-
-    .btn-modal.secondary {
-      background-color: #27272a;
-      color: #f4f4f5;
-      border: 1px solid #3f3f46;
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-start { grid-column: span 2; background: var(--accent); }
+    .btn-got { background: var(--accent-2); color: #06210f; }
+    .btn-skip { background: var(--warn); color: #251600; }
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-
-    .btn-modal.danger {
-      background-color: #f43f5e;
-      color: #ffffff;
-    }
-
-    .btn-modal:active {
-      transform: scale(0.97);
+    .btn-reset {
+      background: transparent;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <div class="top-accent"></div>
-
-    <!-- Header Row -->
-    <header class="header">
-      <div class="header-left">
-        <div class="brand-icon" aria-hidden="true">🥣</div>
-        <div class="brand-info">
-          <div class="brand-title">Party Bowl</div>
-          <div id="bowl-counter" class="bowl-counter">355 / 355 left</div>
-        </div>
-      </div>
-      <button id="btn-reset-game" type="button" class="btn-reset-game" title="Reset active set progress">
-        Reset Set
-      </button>
-    </header>
-
-    <!-- Set Selector (Separate localStorage persistence per set) -->
-    <nav class="set-selector" aria-label="Name Set Selector">
-      <button id="set-btn-set1" type="button" class="set-btn active" data-set="set1">Set 1 (355)</button>
-      <button id="set-btn-set2" type="button" class="set-btn" data-set="set2">Set 2 (350)</button>
-      <button id="set-btn-combined" type="button" class="set-btn" data-set="combined">Combined</button>
-    </nav>
-
-    <!-- Timer Bar -->
-    <div class="timer-bar">
-      <div id="timer-display" class="timer-display">60</div>
-      <div class="timer-controls">
-        <button id="timer-toggle-btn" type="button" class="btn-timer-toggle">
-          <span id="timer-btn-icon">▶</span>
-          <span id="timer-btn-text">Start</span>
-        </button>
-        <button id="timer-reset-btn" type="button" class="btn-timer-reset" title="Reset Timer (60s)" aria-label="Reset Timer">
-          ↺
-        </button>
-      </div>
+  <div class="app">
+    <div class="topbar">
+      <div class="title">Party Bowl</div>
+      <div class="pill" id="remainingPill">0 left</div>
     </div>
 
-    <div class="progress-track">
-      <div id="progress-fill" class="progress-fill"></div>
+    <div class="set-bar">
+      <button class="set-btn" data-set="set1" onclick="selectSet('set1')">Set 1 (355)</button>
+      <button class="set-btn" data-set="set2" onclick="selectSet('set2')">Set 2 (350)</button>
+      <button class="set-btn" data-set="combined" onclick="selectSet('combined')">Combined</button>
     </div>
 
-    <!-- Main Card Area (No extra hint text while active) -->
-    <main id="card" class="card" role="button" tabindex="0" aria-label="Current Name Card">
-      <h2 id="name-display" class="name-display">Press Start to draw your first name</h2>
-      <p id="sub-hint" class="sub-hint">Press Start above to begin the 60s timer</p>
-      <button id="play-again-btn" type="button" class="btn-play-again hidden">Play Again</button>
-    </main>
-
-    <!-- Score Row -->
-    <div class="score-row">
-      <span class="score-item"><span class="dot got"></span>Got It: <strong id="score-got">0</strong></span>
-      <span class="score-item"><span class="dot skip"></span>Skipped: <strong id="score-skip">0</strong></span>
-      <span id="skips-pill" class="skips-pill">Skips left: <strong id="skips-left">3 / 3</strong></span>
+    <div class="stats">
+      <div class="stat"><div class="val" id="timerVal">60</div><div class="lbl">Timer</div></div>
+      <div class="stat"><div class="val" id="gotVal">0</div><div class="lbl">Got It</div></div>
+      <div class="stat"><div class="val" id="skipVal">0</div><div class="lbl">Skipped</div></div>
+      <div class="stat"><div class="val" id="skipsLeftVal">3</div><div class="lbl">Skips Left</div></div>
     </div>
 
-    <!-- Hidden-by-default notice when skips reach 0 -->
-    <div id="no-skips-notice" class="no-skips-notice hidden">No skips left this round!</div>
-
-    <!-- Action Buttons -->
-    <div class="actions">
-      <button id="btn-skip" type="button" class="btn-action btn-skip" disabled>
-        Skip (3 left)
-      </button>
-      <button id="btn-got" type="button" class="btn-action btn-got" disabled>
-        Got It / Next
-      </button>
+    <div class="card">
+      <div class="cat-badge" id="catBadge" style="display:none;"></div>
+      <div class="word" id="wordText">Press Start</div>
+      <div class="sub" id="subText">Paused – tap Start to reveal</div>
     </div>
-  </div>
 
-  <!-- Time's Up Modal (Hidden by default) -->
-  <div id="timesup-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="timesup-title">
-    <div class="modal-card">
-      <div class="modal-emoji">⏰</div>
-      <h3 id="timesup-title" class="modal-title">Time's Up!</h3>
-      <p class="modal-text">Pass the phone to the next player.</p>
-      <button id="btn-next-round" type="button" class="btn-modal">Next Round</button>
+    <div class="controls">
+      <button class="btn btn-start" id="toggleBtn" onclick="toggleRound()">Start Round</button>
+      <button class="btn btn-got" id="gotBtn" onclick="handleGotIt()" disabled>Got It</button>
+      <button class="btn btn-skip" id="skipBtn" onclick="handleSkip()" disabled>Skip</button>
     </div>
-  </div>
 
-  <!-- Custom Reset Set Confirmation Modal (Avoids native confirm()) -->
-  <div id="reset-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reset-title">
-    <div class="modal-card">
-      <div class="modal-emoji">🔄</div>
-      <h3 id="reset-title" class="modal-title">Reset Active Set?</h3>
-      <p id="reset-modal-text" class="modal-text">This will clear saved progress and reshuffle the active set.</p>
-      <div class="modal-actions">
-        <button id="btn-reset-cancel" type="button" class="btn-modal secondary">Cancel</button>
-        <button id="btn-reset-confirm" type="button" class="btn-modal danger">Reset</button>
-      </div>
+    <div class="footer-row">
+      <span class="sub" id="saveStatus">Saved locally</span>
+      <button class="btn-reset" onclick="resetCurrentSet()">Reset Set</button>
     </div>
   </div>
 
   <script>
-    (function () {
-      'use strict';
+    // =====================================================================
+    // 1. SET 1 VERBATIM (355 names, untouched)
+    // =====================================================================
+    const SET1_VERBATIM = [
+      "Anthony Hopkins", "Meryl Streep", "Robert De Niro", "Al Pacino", "Denzel Washington",
+      "Samuel L. Jackson", "Keanu Reeves", "Matt Damon", "Ben Affleck", "Nicole Kidman",
+      "Julia Roberts", "Sandra Bullock", "Natalie Portman", "Anne Hathaway", "Emma Watson",
+      "Daniel Radcliffe", "Rupert Grint", "Hugh Jackman", "Ryan Reynolds", "Chris Hemsworth",
+      "Chris Evans", "Mark Ruffalo", "Jeremy Renner", "Paul Rudd", "Benedict Cumberbatch",
+      "Tom Hiddleston", "Pedro Pascal", "Diego Luna", "Gael García Bernal", "Penélope Cruz",
+      "Javier Bardem", "Antonio Banderas", "Danny Trejo", "George Lopez", "Eva Longoria",
+      "America Ferrera", "Sofia Vergara", "Jackie Chan", "Jet Li", "Bruce Lee",
+      "Michelle Yeoh", "Ken Watanabe", "Shah Rukh Khan", "Priyanka Chopra", "Rowan Atkinson",
+      "Hugh Laurie", "Bryan Cranston", "Aaron Paul", "Bob Odenkirk", "Steve Carell",
+      "Rainn Wilson", "John Krasinski", "Jennifer Aniston", "Courteney Cox", "Lisa Kudrow",
+      "Matt LeBlanc", "Matthew Perry", "David Schwimmer", "Jim Parsons", "Kaley Cuoco",
+      "Emilia Clarke", "Kit Harington", "Peter Dinklage", "Jason Momoa", "Henry Cavill",
+      "Gal Gadot", "Ben Stiller", "Owen Wilson", "Adam Sandler", "Eddie Murphy",
+      "Chris Rock", "Dave Chappelle", "Kevin Hart", "Dwayne Johnson", "Vin Diesel",
+      "Jason Statham", "Liam Neeson", "Mel Gibson", "Russell Crowe", "Harrison Ford",
+      "Clint Eastwood", "Bruce Willis", "Sylvester Stallone", "Nicolas Cage", "John Travolta",
+      "Quentin Tarantino", "Steven Spielberg", "Martin Scorsese", "Christopher Nolan", "James Cameron",
+      "Alfred Hitchcock", "Stanley Kubrick",
+      "Tim Burton", "Hayao Miyazaki", "Bugs Bunny", "Daffy Duck", "Tweety Bird",
+      "Sylvester", "Wile E. Coyote", "Road Runner", "Scooby-Doo", "Shaggy",
+      "Fred Flintstone", "SpongeBob SquarePants", "Patrick Star", "Squidward", "Mr. Krabs",
+      "Garfield", "Snoopy", "Charlie Brown", "Winnie the Pooh", "Tigger",
+      "Eeyore", "Piglet", "Mickey Mouse", "Minnie Mouse", "Donald Duck",
+      "Goofy", "Pluto", "Simba", "Mufasa", "Scar",
+      "Timon", "Pumbaa", "Aladdin", "Jasmine", "Genie",
+      "Ariel", "Ursula", "Belle", "Beast", "Cinderella",
+      "Snow White", "Sleeping Beauty", "Rapunzel", "Moana", "Maui",
+      "Elsa", "Anna", "Olaf", "Woody", "Buzz Lightyear",
+      "Jessie", "Nemo", "Dory", "Marlin", "Lightning McQueen",
+      "Mater", "Sulley", "Mike Wazowski", "Wall-E", "Remy",
+      "Mr. Incredible", "Frozone", "Shrek", "Donkey", "Fiona",
+      "Puss in Boots", "Kung Fu Panda", "Toothless", "Hiccup", "Gru",
+      "Minions", "Pikachu", "Ash Ketchum", "Charizard", "Mario",
+      "Luigi", "Bowser", "Princess Peach", "Donkey Kong", "Sonic the Hedgehog",
+      "Pac-Man", "Lara Croft", "Master Chief", "Kratos", "Link",
+      "Zelda", "Darth Vader", "Luke Skywalker", "Princess Leia", "Han Solo",
+      "Chewbacca", "Yoda", "Obi-Wan Kenobi", "R2-D2", "C-3PO",
+      "Harry Potter", "Hermione Granger", "Ron Weasley", "Dumbledore", "Voldemort",
+      "Severus Snape", "Dobby", "Gandalf", "Frodo Baggins",
+      "Gollum", "Aragorn", "Legolas", "Katniss Everdeen", "Sherlock Holmes",
+      "Dr. Watson", "James Bond", "Dracula", "Frankenstein's Monster", "Tarzan",
+      "Zorro", "Robin Hood", "King Arthur", "Peter Pan", "Captain Hook",
+      "Tinker Bell", "Alice in Wonderland", "Mad Hatter", "Cheshire Cat", "Dorothy Gale",
+      "Wicked Witch of the West", "Forrest Gump", "Jack Sparrow", "Willy Wonka", "Indiana Jones",
+      "Marty McFly", "Doc Brown", "Terminator", "Rocky Balboa", "Rambo",
+      "John Wick", "Neo", "Morpheus", "Batman", "Joker",
+      "Robin", "Superman", "Wonder Woman", "Flash", "Aquaman",
+      "Spider-Man", "Captain America", "Thor", "Hulk", "Black Widow",
+      "Deadpool", "Wolverine", "Freddie Mercury", "David Bowie", "Elton John",
+      "Billy Joel", "Stevie Wonder", "Prince", "Madonna", "Whitney Houston",
+      "Mariah Carey", "Celine Dion", "Cher", "Tina Turner", "Aretha Franklin",
+      "Bob Dylan", "Bruce Springsteen", "Paul McCartney", "John Lennon", "George Harrison",
+      "Ringo Starr", "Mick Jagger", "Kurt Cobain", "Axl Rose", "Slash",
+      "Ozzy Osbourne", "James Hetfield", "Eminem", "Snoop Dogg", "Dr. Dre",
+      "Tupac Shakur", "Biggie Smalls", "Jay-Z", "Kanye West", "Kendrick Lamar",
+      "Drake", "Rihanna", "Beyoncé", "Lady Gaga", "Katy Perry",
+      "Taylor Swift", "Ariana Grande", "Billie Eilish", "Dua Lipa", "Adele",
+      "Ed Sheeran", "Justin Bieber", "Bruno Mars", "The Weeknd", "Harry Styles",
+      "Miley Cyrus", "Selena Gomez", "Shakira", "Ricky Martin", "Enrique Iglesias",
+      "Daddy Yankee", "J Balvin", "Maluma", "Karol G", "Luis Miguel",
+      "Vicente Fernández", "Selena Quintanilla", "Juan Gabriel", "Peso Pluma", "Rosalía",
+      "Andrea Bocelli", "Luciano Pavarotti", "Beethoven", "Mozart", "Bach",
+      "Chopin", "Vivaldi", "Tchaikovsky", "Hans Zimmer", "Frank Sinatra",
+      "Louis Armstrong", "Miles Davis", "Johnny Cash", "Dolly Parton", "Willie Nelson",
+      "ABBA", "Daft Punk", "Cristiano Ronaldo", "Pelé", "Diego Maradona",
+      "Neymar", "Kylian Mbappé", "Zinedine Zidane", "David Beckham", "Ronaldinho",
+      "Zlatan Ibrahimović", "Robert Lewandowski", "Manuel Neuer", "Michael Jordan", "LeBron James",
+      "Kobe Bryant", "Shaquille O'Neal", "Stephen Curry", "Serena Williams", "Roger Federer",
+      "Rafael Nadal", "Novak Djokovic", "Usain Bolt", "Michael Phelps", "Muhammad Ali",
+      "Mike Tyson", "Tiger Woods", "Lewis Hamilton", "Max Verstappen"
+    ];
 
-      // =====================================================================
-      // 1. SAFE BLOB-URL SERVICE WORKER REGISTRATION (Offline Support)
-      // =====================================================================
-      if ('serviceWorker' in navigator) {
-        try {
-          const swCode = `
-            const CACHE_NAME = 'party-bowl-pwa-v2';
-            self.addEventListener('install', (e) => {
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', (e) => {
-              e.waitUntil(self.clients.claim());
-            });
-            self.addEventListener('fetch', (e) => {
-              e.respondWith(
-                caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => cached))
-              );
-            });
-          `;
-          const blob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(blob);
-          navigator.serviceWorker.register(swUrl).catch(function () {
-            // Blob SW registration may be blocked on some origins
-          });
-        } catch (e) {
-          // Ignore SW registration errors gracefully
-        }
+    // =====================================================================
+    // 2. SET 2: 350 CATEGORIZED ITEMS (Zero overlap with SET1_VERBATIM)
+    // =====================================================================
+    const SET2_RAW = [
+      // Countries & Cities (55)
+      ["Japan", "Countries & Cities"], ["Iceland", "Countries & Cities"], ["Brazil", "Countries & Cities"],
+      ["Canada", "Countries & Cities"], ["Australia", "Countries & Cities"], ["Egypt", "Countries & Cities"],
+      ["Morocco", "Countries & Cities"], ["Norway", "Countries & Cities"], ["Sweden", "Countries & Cities"],
+      ["Switzerland", "Countries & Cities"], ["Portugal", "Countries & Cities"], ["Greece", "Countries & Cities"],
+      ["Mexico", "Countries & Cities"], ["Argentina", "Countries & Cities"], ["Peru", "Countries & Cities"],
+      ["Chile", "Countries & Cities"], ["Thailand", "Countries & Cities"], ["Vietnam", "Countries & Cities"],
+      ["South Korea", "Countries & Cities"], ["India", "Countries & Cities"], ["Turkey", "Countries & Cities"],
+      ["Kenya", "Countries & Cities"], ["New Zealand", "Countries & Cities"], ["Ireland", "Countries & Cities"],
+      ["Scotland", "Countries & Cities"], ["New York City", "Countries & Cities"], ["Tokyo", "Countries & Cities"],
+      ["Paris", "Countries & Cities"], ["London", "Countries & Cities"], ["Rome", "Countries & Cities"],
+      ["Barcelona", "Countries & Cities"], ["Madrid", "Countries & Cities"], ["Berlin", "Countries & Cities"],
+      ["Munich", "Countries & Cities"], ["Regensburg", "Countries & Cities"], ["Vienna", "Countries & Cities"],
+      ["Prague", "Countries & Cities"], ["Amsterdam", "Countries & Cities"], ["Lisbon", "Countries & Cities"],
+      ["Reykjavik", "Countries & Cities"], ["Istanbul", "Countries & Cities"], ["Cairo", "Countries & Cities"],
+      ["Mexico City", "Countries & Cities"], ["Rio de Janeiro", "Countries & Cities"], ["Buenos Aires", "Countries & Cities"],
+      ["Sydney", "Countries & Cities"], ["Los Angeles", "Countries & Cities"], ["San Francisco", "Countries & Cities"],
+      ["Chicago", "Countries & Cities"], ["Las Vegas", "Countries & Cities"], ["Dubai", "Countries & Cities"],
+      ["Singapore", "Countries & Cities"], ["Bangkok", "Countries & Cities"], ["Seoul", "Countries & Cities"],
+      ["Cape Town", "Countries & Cities"],
+
+      // Food & Drink (50)
+      ["Pizza Margherita", "Food & Drink"], ["Sushi", "Food & Drink"], ["Tacos al Pastor", "Food & Drink"],
+      ["Pozole", "Food & Drink"], ["Guacamole", "Food & Drink"], ["Croissant", "Food & Drink"],
+      ["Ramen", "Food & Drink"], ["Paella", "Food & Drink"], ["Pad Thai", "Food & Drink"],
+      ["Pho", "Food & Drink"], ["Gelato", "Food & Drink"], ["Tiramisu", "Food & Drink"],
+      ["Espresso", "Food & Drink"], ["Matcha Latte", "Food & Drink"], ["Pretzel", "Food & Drink"],
+      ["Schnitzel", "Food & Drink"], ["Fondue", "Food & Drink"], ["Hummus", "Food & Drink"],
+      ["Falafel", "Food & Drink"], ["Baklava", "Food & Drink"], ["Ceviche", "Food & Drink"],
+      ["Empanadas", "Food & Drink"], [" Churros", "Food & Drink"], ["Kimchi", "Food & Drink"],
+      ["Dumplings", "Food & Drink"], ["Croque Monsieur", "Food & Drink"], ["Poutine", "Food & Drink"],
+      ["Gumbo", "Food & Drink"], ["Nachos", "Food & Drink"], ["Quesadilla", "Food & Drink"],
+      ["Bubble Tea", "Food & Drink"], ["Sangria", "Food & Drink"], ["Mojito", "Food & Drink"],
+      ["Margarita", "Food & Drink"], ["Champagne", "Food & Drink"], ["Tequila", "Food & Drink"],
+      ["Sourdough Bread", "Food & Drink"], ["Macarons", "Food & Drink"], ["Waffles", "Food & Drink"],
+      ["Pancakes", "Food & Drink"], ["Avocado Toast", "Food & Drink"], ["Caesar Salad", "Food & Drink"],
+      ["Lasagna", "Food & Drink"], ["Carbonara", "Food & Drink"], ["Risotto", "Food & Drink"],
+      ["BBQ Ribs", "Food & Drink"], ["Cheeseburger", "Food & Drink"], ["Hot Dog", "Food & Drink"],
+      ["Popcorn", "Food & Drink"], ["Ice Cream Sundae", "Food & Drink"],
+
+      // Brands & Tech (45)
+      ["Apple", "Brands & Tech"], ["Google", "Brands & Tech"], ["Microsoft", "Brands & Tech"],
+      ["Amazon", "Brands & Tech"], ["Netflix", "Brands & Tech"], ["Spotify", "Brands & Tech"],
+      ["YouTube", "Brands & Tech"], ["Tesla", "Brands & Tech"], ["SpaceX", "Brands & Tech"],
+      ["OpenAI", "Brands & Tech"], ["PlayStation", "Brands & Tech"], ["Xbox", "Brands & Tech"],
+      ["Nintendo", "Brands & Tech"], ["LEGO", "Brands & Tech"], ["IKEA", "Brands & Tech"],
+      ["Nike", "Brands & Tech"], ["Adidas", "Brands & Tech"], ["Coca-Cola", "Brands & Tech"],
+      ["Red Bull", "Brands & Tech"], ["Starbucks", "Brands & Tech"], ["Porsche", "Brands & Tech"],
+      ["Ferrari", "Brands & Tech"], ["BMW", "Brands & Tech"], ["Audi", "Brands & Tech"],
+      ["Volkswagen", "Brands & Tech"], ["Samsung", "Brands & Tech"], ["Sony", "Brands & Tech"],
+      ["Canon", "Brands & Tech"], ["GoPro", "Brands & Tech"], ["Dyson", "Brands & Tech"],
+      ["GitHub", "Brands & Tech"], ["Wikipedia", "Brands & Tech"], ["WhatsApp", "Brands & Tech"],
+      ["TikTok", "Brands & Tech"], ["Instagram", "Brands & Tech"], ["Airbnb", "Brands & Tech"],
+      ["Uber", "Brands & Tech"], ["PayPal", "Brands & Tech"], ["Visa", "Brands & Tech"],
+      ["Rolex", "Brands & Tech"], ["Gucci", "Brands & Tech"], ["Louis Vuitton", "Brands & Tech"],
+      ["Chanel", "Brands & Tech"], ["Patagonia", "Brands & Tech"], ["Garmin", "Brands & Tech"],
+
+      // Science & Space (40)
+      ["Saturn", "Science & Space"], ["Jupiter", "Science & Space"], ["Mars", "Science & Space"],
+      ["Pluto", "Science & Space"], ["Milky Way", "Science & Space"], ["Black Hole", "Science & Space"],
+      ["Apollo 11", "Science & Space"], ["International Space Station", "Science & Space"],
+      ["Hubble Telescope", "Science & Space"], ["James Webb Telescope", "Science & Space"],
+      ["Albert Einstein", "Science & Space"], ["Isaac Newton", "Science & Space"],
+      ["Marie Curie", "Science & Space"], ["Nikola Tesla", "Science & Space"],
+      ["Charles Darwin", "Science & Space"], ["Galileo Galilei", "Science & Space"],
+      ["DNA", "Science & Space"], ["Periodic Table", "Science & Space"], ["Gravity", "Science & Space"],
+      ["Schrödinger's Cat", "Science & Space"], ["Solar Eclipse", "Science & Space"],
+      ["Aurora Borealis", "Science & Space"], ["Supernova", "Science & Space"], ["Asteroid", "Science & Space"],
+      ["Comet", "Science & Space"], ["Quantum Computer", "Science & Space"], ["Penicillin", "Science & Space"],
+      ["Steam Engine", "Science & Space"], ["Printing Press", "Science & Space"], ["Compass", "Science & Space"],
+      ["Microscope", "Science & Space"], ["Laser", "Science & Space"], ["Radioactivity", "Science & Space"],
+      ["Theory of Relativity", "Science & Space"], ["Big Bang", "Science & Space"], ["Exoplanet", "Science & Space"],
+      ["Mars Rover", "Science & Space"], ["Voyager 1", "Science & Space"], ["Thermodynamics", "Science & Space"],
+      ["Photoelectric Effect", "Science & Space"],
+
+      // History & Mythology (40)
+      ["Cleopatra", "History & Mythology"], ["Julius Caesar", "History & Mythology"],
+      ["Alexander the Great", "History & Mythology"], ["Napoleon Bonaparte", "History & Mythology"],
+      ["Genghis Khan", "History & Mythology"], ["Joan of Arc", "History & Mythology"],
+      ["Leonardo da Vinci", "History & Mythology"], ["Michelangelo", "History & Mythology"],
+      ["William Shakespeare", "History & Mythology"], ["Marco Polo", "History & Mythology"],
+      ["Christopher Columbus", "History & Mythology"], ["Nelson Mandela", "History & Mythology"],
+      ["Mahatma Gandhi", "History & Mythology"], ["Martin Luther King Jr.", "History & Mythology"],
+      ["Rosa Parks", "History & Mythology"], ["Zeus", "History & Mythology"], ["Poseidon", "History & Mythology"],
+      ["Athena", "History & Mythology"], ["Medusa", "History & Mythology"], ["Odin", "History & Mythology"],
+      ["Thor's Hammer (Mjölnir)", "History & Mythology"], ["Loki", "History & Mythology"],
+      ["Anubis", "History & Mythology"], ["Ra", "History & Mythology"], ["Phoenix", "History & Mythology"],
+      ["Minotaur", "History & Mythology"], ["Pegasus", "History & Mythology"], ["Achilles", "History & Mythology"],
+      ["Trojan Horse", "History & Mythology"], ["Excalibur", "History & Mythology"],
+      ["Colosseum", "History & Mythology"], ["Great Wall of China", "History & Mythology"],
+      ["Machu Picchu", "History & Mythology"], ["Stonehenge", "History & Mythology"],
+      ["Pyramids of Giza", "History & Mythology"], ["Titanic", "History & Mythology"],
+      ["Berlin Wall", "History & Mythology"], ["Moon Landing", "History & Mythology"],
+      ["Viking Longship", "History & Mythology"], ["Samurai", "History & Mythology"],
+
+      // Sports & Games (40)
+      ["Olympics", "Sports & Games"], ["World Cup", "Sports & Games"], ["Super Bowl", "Sports & Games"],
+      ["Tour de France", "Sports & Games"], ["Wimbledon", "Sports & Games"], ["Chess", "Sports & Games"],
+      ["Monopoly", "Sports & Games"], ["Scrabble", "Sports & Games"], ["Catan", "Sports & Games"],
+      ["Tetris", "Sports & Games"], ["Minecraft", "Sports & Games"], ["Fortnite", "Sports & Games"],
+      ["Grand Theft Auto", "Sports & Games"], ["The Witcher", "Sports & Games"], ["Elden Ring", "Sports & Games"],
+      ["World of Warcraft", "Sports & Games"], ["Counter-Strike", "Sports & Games"], ["Poker", "Sports & Games"],
+      ["Rubik's Cube", "Sports & Games"], ["Ping Pong", "Sports & Games"], ["Skateboarding", "Sports & Games"],
+      ["Snowboarding", "Sports & Games"], ["Ski Jumping", "Sports & Games"], ["Formula 1", "Sports & Games"],
+      ["MotoGP", "Sports & Games"], ["UFC", "Sports & Games"], ["Sumo Wrestling", "Sports & Games"],
+      ["Curling", "Sports & Games"], ["Archery", "Sports & Games"], ["Fencing", "Sports & Games"],
+      ["Pole Vault", "Sports & Games"], ["Marathon", "Sports & Games"], ["Triathlon", "Sports & Games"],
+      ["Volleyball", "Sports & Games"], ["Badminton", "Sports & Games"], ["Golf", "Sports & Games"],
+      ["Bowling", "Sports & Games"], ["Darts", "Sports & Games"], ["Rock Climbing", "Sports & Games"],
+
+      // Pop Culture, Music & TV (40)
+      ["Stranger Things", "Pop Culture & TV"], ["Breaking Bad", "Pop Culture & TV"],
+      ["Game of Thrones", "Pop Culture & TV"], ["The Office", "Pop Culture & TV"],
+      ["Friends", "Pop Culture & TV"], ["Squid Game", "Pop Culture & TV"],
+      ["The Simpsons", "Pop Culture & TV"], ["South Park", "Pop Culture & TV"],
+      ["Rick and Morty", "Pop Culture & TV"], ["Jurassic Park", "Pop Culture & TV"],
+      ["Star Wars", "Pop Culture & TV"], ["The Matrix", "Pop Culture & TV"],
+      ["Inception", "Pop Culture & TV"], ["Pulp Fiction", "Pop Culture & TV"],
+      ["Avatar", "Pop Culture & TV"], ["Toy Story", "Pop Culture & TV"],
+      ["The Lion King", "Pop Culture & TV"], ["Titanic (Movie)", "Pop Culture & TV"],
+      ["Gladiator", "Pop Culture & TV"], ["Interstellar", "Pop Culture & TV"],
+      ["Coachella", "Music & Festivals"], ["Glastonbury", "Music & Festivals"],
+      ["Eurovision", "Music & Festivals"], ["Woodstock", "Music & Festivals"],
+      ["Grammy Awards", "Music & Festivals"], ["Oscar Night", "Pop Culture & TV"],
+      ["Bohemian Rhapsody", "Music & Festivals"], ["Thriller", "Music & Festivals"],
+      ["Smells Like Teen Spirit", "Music & Festivals"], ["Billie Jean", "Music & Festivals"],
+      ["Hotel California", "Music & Festivals"], ["Imagine", "Music & Festivals"],
+      ["Vinyl Record", "Music & Festivals"], ["Electric Guitar", "Music & Festivals"],
+      ["Symphony Orchestra", "Music & Festivals"], ["DJ Set", "Music & Festivals"],
+      ["Karaoke", "Music & Festivals"], ["Comicon", "Pop Culture & TV"],
+      ["Anime", "Pop Culture & TV"], ["Manga", "Pop Culture & TV"],
+
+      // Nature & Animals (40)
+      ["Penguin", "Nature & Animals"], ["Koala", "Nature & Animals"], ["Kangaroo", "Nature & Animals"],
+      ["Octopus", "Nature & Animals"], ["Chameleon", "Nature & Animals"], ["Flamingo", "Nature & Animals"],
+      ["Polar Bear", "Nature & Animals"], ["Cheetah", "Nature & Animals"], ["Komodo Dragon", "Nature & Animals"],
+      ["Platypus", "Nature & Animals"], ["Hummingbird", "Nature & Animals"], ["Orca", "Nature & Animals"],
+      ["Great White Shark", "Nature & Animals"], ["Sloth", "Nature & Animals"], ["Meerkat", "Nature & Animals"],
+      ["Red Panda", "Nature & Animals"], ["Bald Eagle", "Nature & Animals"], ["Wolf Pack", "Nature & Animals"],
+      ["Honeybee", "Nature & Animals"], ["Monarch Butterfly", "Nature & Animals"],
+      ["Mount Everest", "Nature & Animals"], ["Grand Canyon", "Nature & Animals"],
+      ["Sahara Desert", "Nature & Animals"], ["Amazon Rainforest", "Nature & Animals"],
+      ["Niagara Falls", "Nature & Animals"], ["Victoria Falls", "Nature & Animals"],
+      ["Dead Sea", "Nature & Animals"], ["Great Barrier Reef", "Nature & Animals"],
+      ["Volcano", "Nature & Animals"], ["Tsunami", "Nature & Animals"], ["Glacier", "Nature & Animals"],
+      ["Coral Reef", "Nature & Animals"], [" Redwood Forest", "Nature & Animals"],
+      ["Savanna", "Nature & Animals"], ["Tundra", "Nature & Animals"], ["Geyser", "Nature & Animals"],
+      ["Canyon", "Nature & Animals"], ["Fjord", "Nature & Animals"], ["Archipelago", "Nature & Animals"],
+      ["Bamboo Forest", "Nature & Animals"]
+    ];
+
+    function normKey(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function buildSets() {
+      const set1Norm = new Set(SET1_VERBATIM.map(normKey));
+      const seenSet2 = new Set();
+      const set2Items = [];
+
+      for (const [name, category] of SET2_RAW) {
+        const cleanName = String(name || '').trim();
+        const key = normKey(cleanName);
+        if (!cleanName || set1Norm.has(key) || seenSet2.has(key)) continue;
+        seenSet2.add(key);
+        set2Items.push({ name: cleanName, category });
+        if (set2Items.length === 350) break;
       }
 
-      // =====================================================================
-      // 2. NAME SETS (SETS.set1 VERBATIM + STRICTLY DEDUPLICATED SETS.set2)
-      // =====================================================================
-      function normalizeName(name) {
-        return String(name || '')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, ' ')
-          .trim();
-      }
+      const set1Items = SET1_VERBATIM.map(name => ({ name, category: null }));
+      const combinedItems = [...set1Items, ...set2Items];
 
-      const SET1_VERBATIM = [
-        // Movies & TV
-        "Anthony Hopkins", "Meryl Streep", "Robert De Niro", "Al Pacino", "Denzel Washington",
-        "Samuel L. Jackson", "Keanu Reeves", "Matt Damon", "Ben Affleck", "Nicole Kidman",
-        "Julia Roberts", "Sandra Bullock", "Natalie Portman", "Anne Hathaway", "Emma Watson",
-        "Daniel Radcliffe", "Rupert Grint", "Hugh Jackman", "Ryan Reynolds", "Chris Hemsworth",
-        "Chris Evans", "Mark Ruffalo", "Jeremy Renner", "Paul Rudd", "Benedict Cumberbatch",
-        "Tom Hiddleston", "Pedro Pascal", "Diego Luna", "Gael García Bernal", "Penélope Cruz",
-        "Javier Bardem", "Antonio Banderas", "Danny Trejo", "George Lopez", "Eva Longoria",
-        "America Ferrera", "Sofia Vergara", "Jackie Chan", "Jet Li", "Bruce Lee",
-        "Michelle Yeoh", "Ken Watanabe", "Shah Rukh Khan", "Priyanka Chopra", "Rowan Atkinson",
-        "Hugh Laurie", "Bryan Cranston", "Aaron Paul", "Bob Odenkirk", "Steve Carell",
-        "Rainn Wilson", "John Krasinski", "Jennifer Aniston", "Courteney Cox", "Lisa Kudrow",
-        "Matt LeBlanc", "Matthew Perry", "David Schwimmer", "Jim Parsons", "Kaley Cuoco",
-        "Emilia Clarke", "Kit Harington", "Peter Dinklage", "Jason Momoa", "Henry Cavill",
-        "Gal Gadot", "Ben Stiller", "Owen Wilson", "Adam Sandler", "Eddie Murphy",
-        "Chris Rock", "Dave Chappelle", "Kevin Hart", "Dwayne Johnson", "Vin Diesel",
-        "Jason Statham", "Liam Neeson", "Mel Gibson", "Russell Crowe", "Harrison Ford",
-        "Clint Eastwood", "Bruce Willis", "Sylvester Stallone", "Nicolas Cage", "John Travolta",
-        "Quentin Tarantino", "Steven Spielberg", "Martin Scorsese", "Christopher Nolan", "James Cameron",
-        "Alfred Hitchcock", "Stanley Kubrick",
-        // Fictional & Animated Characters
-        "Tim Burton", "Hayao Miyazaki", "Bugs Bunny", "Daffy Duck", "Tweety Bird",
-        "Sylvester", "Wile E. Coyote", "Road Runner", "Scooby-Doo", "Shaggy",
-        "Fred Flintstone", "SpongeBob SquarePants", "Patrick Star", "Squidward", "Mr. Krabs",
-        "Garfield", "Snoopy", "Charlie Brown", "Winnie the Pooh", "Tigger",
-        "Eeyore", "Piglet", "Mickey Mouse", "Minnie Mouse", "Donald Duck",
-        "Goofy", "Pluto", "Simba", "Mufasa", "Scar",
-        "Timon", "Pumbaa", "Aladdin", "Jasmine", "Genie",
-        "Ariel", "Ursula", "Belle", "Beast", "Cinderella",
-        "Snow White", "Sleeping Beauty", "Rapunzel", "Moana", "Maui",
-        "Elsa", "Anna", "Olaf", "Woody", "Buzz Lightyear",
-        "Jessie", "Nemo", "Dory", "Marlin", "Lightning McQueen",
-        "Mater", "Sulley", "Mike Wazowski", "Wall-E", "Remy",
-        "Mr. Incredible", "Frozone", "Shrek", "Donkey", "Fiona",
-        "Puss in Boots", "Kung Fu Panda", "Toothless", "Hiccup", "Gru",
-        "Minions", "Pikachu", "Ash Ketchum", "Charizard", "Mario",
-        "Luigi", "Bowser", "Princess Peach", "Donkey Kong", "Sonic the Hedgehog",
-        "Pac-Man", "Lara Croft", "Master Chief", "Kratos", "Link",
-        "Zelda", "Darth Vader", "Luke Skywalker", "Princess Leia", "Han Solo",
-        "Chewbacca", "Yoda", "Obi-Wan Kenobi", "R2-D2", "C-3PO",
-        "Harry Potter", "Hermione Granger", "Ron Weasley", "Dumbledore", "Voldemort",
-        "Severus Snape", "Dobby", "Gandalf", "Frodo Baggins",
-        // Iconic Heroes, Villains & Music
-        "Gollum", "Aragorn", "Legolas", "Katniss Everdeen", "Sherlock Holmes",
-        "Dr. Watson", "James Bond", "Dracula", "Frankenstein's Monster", "Tarzan",
-        "Zorro", "Robin Hood", "King Arthur", "Peter Pan", "Captain Hook",
-        "Tinker Bell", "Alice in Wonderland", "Mad Hatter", "Cheshire Cat", "Dorothy Gale",
-        "Wicked Witch of the West", "Forrest Gump", "Jack Sparrow", "Willy Wonka", "Indiana Jones",
-        "Marty McFly", "Doc Brown", "Terminator", "Rocky Balboa", "Rambo",
-        "John Wick", "Neo", "Morpheus", "Batman", "Joker",
-        "Robin", "Superman", "Wonder Woman", "Flash", "Aquaman",
-        "Spider-Man", "Captain America", "Thor", "Hulk", "Black Widow",
-        "Deadpool", "Wolverine", "Freddie Mercury", "David Bowie", "Elton John",
-        "Billy Joel", "Stevie Wonder", "Prince", "Madonna", "Whitney Houston",
-        "Mariah Carey", "Celine Dion", "Cher", "Tina Turner", "Aretha Franklin",
-        "Bob Dylan", "Bruce Springsteen", "Paul McCartney", "John Lennon", "George Harrison",
-        "Ringo Starr", "Mick Jagger", "Kurt Cobain", "Axl Rose", "Slash",
-        "Ozzy Osbourne", "James Hetfield", "Eminem", "Snoop Dogg", "Dr. Dre",
-        "Tupac Shakur", "Biggie Smalls", "Jay-Z", "Kanye West", "Kendrick Lamar",
-        // Music, Sports, Classical & Global Icons
-        "Drake", "Rihanna", "Beyoncé", "Lady Gaga", "Katy Perry",
-        "Taylor Swift", "Ariana Grande", "Billie Eilish", "Dua Lipa", "Adele",
-        "Ed Sheeran", "Justin Bieber", "Bruno Mars", "The Weeknd", "Harry Styles",
-        "Miley Cyrus", "Selena Gomez", "Shakira", "Ricky Martin", "Enrique Iglesias",
-        "Daddy Yankee", "J Balvin", "Maluma", "Karol G", "Luis Miguel",
-        "Vicente Fernández", "Selena Quintanilla", "Juan Gabriel", "Peso Pluma", "Rosalía",
-        "Andrea Bocelli", "Luciano Pavarotti", "Beethoven", "Mozart", "Bach",
-        "Chopin", "Vivaldi", "Tchaikovsky", "Hans Zimmer", "Frank Sinatra",
-        "Louis Armstrong", "Miles Davis", "Johnny Cash", "Dolly Parton", "Willie Nelson",
-        "ABBA", "Daft Punk", "Cristiano Ronaldo", "Pelé", "Diego Maradona",
-        "Neymar", "Kylian Mbappé", "Zinedine Zidane", "David Beckham", "Ronaldinho",
-        "Zlatan Ibrahimović", "Robert Lewandowski", "Manuel Neuer", "Michael Jordan", "LeBron James",
-        "Kobe Bryant", "Shaquille O'Neal", "Stephen Curry", "Serena Williams", "Roger Federer",
-        "Rafael Nadal", "Novak Djokovic", "Usain Bolt", "Michael Phelps", "Muhammad Ali",
-        "Mike Tyson", "Tiger Woods", "Lewis Hamilton", "Max Verstappen"
-      ];
-
-      // Candidate pool for Set 2 (intentionally includes some Set 1 names to verify strict deduplication removes them)
-      const SET2_CANDIDATES = [
-        "Lara Croft", "Batman", "Taylor Swift", "Lionel Messi", "Albert Einstein",
-        "Leonardo DiCaprio", "Brad Pitt", "Tom Cruise", "Angelina Jolie", "Scarlett Johansson",
-        "Morgan Freeman", "Will Smith", "Christian Bale", "Heath Ledger", "Joaquin Phoenix",
-        "Cillian Murphy", "Margot Robbie", "Zendaya", "Timothée Chalamet", "Florence Pugh",
-        "Emma Stone", "Ryan Gosling", "Jake Gyllenhaal", "Christian Slater", "Alastair Sim",
-        "Audrey Hepburn", "Marilyn Monroe", "Charlie Chaplin", "Humphrey Bogart", "Grace Kelly",
-        "Marlon Brando", "Jack Nicholson", "Dustin Hoffman", "Gene Hackman", "Robert Redford",
-        "Paul Newman", "Sigourney Weaver", "Jamie Lee Curtis", "Cate Blanchett", "Kate Winslet",
-        "Charlize Theron", "Jodie Foster", "Helen Mirren", "Idris Elba", "John Boyega",
-        "Lupita Nyong'o", "Viola Davis", "Octavia Spencer", "Regina King", "Mahershala Ali",
-        "Javier Milei", "Barack Obama", "Michelle Obama", "Nelson Mandela", "Mahatma Gandhi",
-        "Martin Luther King Jr.", "Abraham Lincoln", "George Washington", "Cleopatra", "Julius Caesar",
-        "Napoleon Bonaparte", "Joan of Arc", "Genghis Khan", "Queen Elizabeth II", "Princess Diana",
-        "King Charles III", "Pope Francis", "Dalai Lama", "Malala Yousafzai", "Greta Thunberg",
-        "Marie Curie", "Isaac Newton", "Galileo Galilei", "Charles Darwin", "Nikola Tesla",
-        "Stephen Hawking", "Alan Turing", "Ada Lovelace", "Rosalind Franklin", "Carl Sagan",
-        "Neil deGrasse Tyson", "Buzz Aldrin", "Neil Armstrong", "Yuri Gagarin", "Katherine Johnson",
-        "Leonardo da Vinci", "Vincent van Gogh", "Pablo Picasso", "Frida Kahlo", "Salvador Dalí",
-        "Andy Warhol", "Claude Monet", "Michelangelo", "Rembrandt", "Johannes Vermeer",
-        "Banksy", "Yayoi Kusama", "William Shakespeare", "Jane Austen", "Charles Dickens",
-        "George Orwell", "Ernest Hemingway", "Mark Twain", "Oscar Wilde", "Mary Shelley",
-        "Agatha Christie", "J.R.R. Tolkien", "George R.R. Martin", "Stephen King", "Haruki Murakami",
-        "Iron Man", "Captain Marvel", "Black Panther", "Doctor Strange", "Loki",
-        "Thanos", "Groot", "Rocket Raccoon", "Ant-Man", "Scarlet Witch",
-        "Vision", "Hawkeye", "Nick Fury", "Magneto", "Professor X",
-        "Mystique", "Storm", "Cyclops", "Jean Grey", "Venom",
-        "Carnage", "Green Goblin", "Doc Ock", "Harley Quinn", "Catwoman",
-        "Lex Luthor", "Darkseid", "Alfred Pennyworth", "Commissioner Gordon", "Riddler",
-        "Two-Face", "Penguin", "Scarecrow", "Bane", "Poison Ivy",
-        "Sauron", "Saruman", "Legolas Greenleaf", "Boromir", "Samwise Gamgee",
-        "Bilbo Baggins", "Galadriel", "Elrond", "Arwen", "Nazgul",
-        "Severus Snape", "Hagrid", "Luna Lovegood", "Draco Malfoy", "Sirius Black",
-        "Minerva McGonagall", "Bellatrix Lestrange", "Neville Longbottom", "Ginny Weasley", "Mad-Eye Moody",
-        "Grogu", "Mandalorian", "Boba Fett", "Ahsoka Tano", "Palpatine",
-        "Maul", "Kylo Ren", "Rey Skywalker", "Finn", "Poe Dameron",
-        "Jabba the Hutt", "Stormtrooper", "Ewok", "Xenomorph", "Predator",
-        "T-800", "Sarah Connor", "Ellen Ripley", "RoboCop", "Mad Max",
-        "Hannibal Lecter", "Norman Bates", "Pennywise", "Freddy Krueger", "Jason Voorhees",
-        "Michael Myers", "Chucky", "Ghostface", "Pinhead", "Beetlejuice",
-        "Edward Scissorhands", "Jack Skellington", "Corpse Bride", "Totoro", "Chihiro",
-        "Howl", "Kiki", "San", "Baymax", "Rapunzel's Pascal",
-        "Stitch", "Lilo", "Buzz Lightyear", "Rex", "Hamm",
-        "Boo", "Edna Mode", "Violet Parr", "Dash Parr", " Syndrome",
-        "Lord Farquaad", "Princess Fiona", "Fairy Godmother", "Rumpelstiltskin", "Megamind",
-        "King Julien", "Skipper", "Alex the Lion", "Marty the Zebra", "Gloria",
-        "Po", "Master Shifu", "Tigress", "Tai Lung", "Hiccup Haddock",
-        "Astrid", "Fishlegs", "Snotlout", "Vector", "Kevin the Minion",
-        "Stewie Griffin", "Peter Griffin", "Homer Simpson", "Bart Simpson", "Lisa Simpson",
-        "Marge Simpson", "Ned Flanders", "Mr. Burns", "Krusty the Clown", "Rick Sanchez",
-        "Morty Smith", "BoJack Horseman", "Archer", "Fry", "Bender",
-        "Leela", "Scooby", "Velma", "Daphne", "Fred Jones",
-        "Popeye", "Olive Oyl", "Bluto", "Betty Boop", "Felix the Cat",
-        "Woody Woodpecker", "Pink Panther", "Inspector Gadget", "He-Man", "Skeletor",
-        "She-Ra", "Optimus Prime", "Megatron", "Bumblebee", "Starscream",
-        "Solid Snake", "Cloud Strife", "Sephiroth", "Samus Aran", " Kirby",
-        "Yoshi", "Toad", "Wario", "Waluigi", "Fox McCloud",
-        "Captain Falcon", "Dante", "Ezio Auditore", "Geralt of Rivia", "Ciri",
-        "Yennefer", "Ellie Williams", "Joel Miller", "Nathan Drake", "Arthur Morgan",
-        "John Marston", "CJ", "Tommy Vercetti", "Steve (Minecraft)", "Creeper",
-        "Alex (Minecraft)", "Goku", "Vegeta", "Piccolo", "Frieza",
-        "Bulma", "Naruto Uzumaki", "Sasuke Uchiha", "Kakashi Hatake", "Luffy",
-        "Zoro", "Nami", "Sanji", "Light Yagami", "L Lawliet",
-        "Levi Ackerman", "Mikasa Ackerman", "Eren Yeager", "Sailor Moon", "Tuxedo Mask",
-        "Astro Boy", "Doraemon", "Shin-chan", "Cowboy Bebop Spike", "Edward Elric",
-        "Alphonse Elric", "Roy Mustang", "Saitama", "Genos", "Tanjiro Kamado",
-        "Nezuko", "Gojo Satoru", "Sukuna", "Denji", "Pochita",
-        "Bob Marley", "Jimi Hendrix", "Janis Joplin", "Jim Morrison", "Elvis Presley",
-        "Johnny Rotten", "Sid Vicious", "Joey Ramone", "Debbie Harry", "Thom Yorke",
-        "Chris Martin", "Alex Turner", "Dave Grohl", "Liam Gallagher", "Noel Gallagher",
-        "Amy Winehouse", "Frank Ocean", "Tyler, the Creator", "Childish Gambino", "Post Malone",
-        "Doja Cat", "SZA", "Bad Bunny", "J Cole", "Nas",
-        "Rakim", "LL Cool J", "Ice Cube", "Missy Elliott", "Salt-N-Pepa",
-        "Björk", " Rosalía", "Lana Del Rey", "Phoebe Bridgers", "Sabrina Carpenter",
-        "Chappell Roan", "Charli XCX", "Troye Sivan", "Sam Smith", "George Michael",
-        "Robbie Williams", "Madness", "Coldplay", "Radiohead", "Nirvana",
-        "Queen", "The Beatles", "The Rolling Stones", "Led Zeppelin", "Pink Floyd",
-        "AC/DC", "Metallica", "Black Sabbath", "Iron Maiden", "Depeche Mode",
-        "U2", "R.E.M.", "Fleetwood Mac", "Bee Gees", "Marvin Gaye",
-        "Otis Redding", "Sam Cooke", "Nat King Cole", "Ella Fitzgerald", "Billie Holiday",
-        "Nina Simone", "Etta James", "Dolly Parton", "Hank Williams", "Patsy Cline",
-        "Shania Twain", "Garth Brooks", "Tim McGraw", "Keith Urban", "Luciano",
-        "Yo-Yo Ma", "Lang Lang", "Gustavo Dudamel", "Ennio Morricone", "John Williams",
-        "Steve Jobs", "Bill Gates", "Elon Musk", "Mark Zuckerberg", "Jeff Bezos",
-        "Tim Cook", "Satya Nadella", "Sundar Pichai", "Jensen Huang", "Sam Altman",
-        "Grace Hopper", "Tim Berners-Lee", "Linus Torvalds", "Vitalik Buterin", "Walt Disney",
-        "Coco Chanel", "Karl Lagerfeld", "Giorgio Armani", "Donatella Versace", "Anna Wintour",
-        "Virgil Abloh", "Alexander McQueen", "Vivienne Westwood", "Jean-Michel Basquiat", "Keith Haring",
-        "Roy Lichtenstein", "Georgia O'Keeffe", "Edward Hopper", "Gustav Klimt", "Claude Debussy",
-        "Igor Stravinsky", "Sergei Rachmaninoff", "Franz Liszt", "Antonio Vivaldi", "Pyotr Ilyich Tchaikovsky",
-        "Tom Brady", "Patrick Mahomes", "Joe Montana", "Jerry Rice", "Peyton Manning",
-        "Aaron Rodgers", "Travis Kelce", "Simone Biles", "Nadia Comaneci", "Carl Lewis",
-        "Jesse Owens", "Jackie Robinson", "Babe Ruth", "Shohei Ohtani", "Derek Jeter",
-        "Wayne Gretzky", "Connor McDavid", "Sidney Crosby", "Alex Ovechkin", "Tiger Woods",
-        "Jack Nicklaus", "Rory McIlroy", "Annika Sorenstam", "Serena Williams", "Venus Williams",
-        "Steffi Graf", "Martina Navratilova", "Björn Borg", "John McEnroe", "Andre Agassi",
-        "Carlos Alcaraz", "Jannik Sinner", "Iga Swiatek", "Naomi Osaka", "Coco Gauff",
-        "Ayrton Senna", "Alain Prost", "Michael Schumacher", "Niki Lauda", "Sebastian Vettel",
-        "Fernando Alonso", "Charles Leclerc", "Lando Norris", "Valentino Rossi", "Marc Márquez",
-        "Georges St-Pierre", "Anderson Silva", "Jon Jones", "Khabib Nurmagomedov", "Israel Adesanya",
-        "Alex Pereira", "Amanda Nunes", "Ronda Rousey", "Manny Pacquiao", "Floyd Mayweather",
-        "Canelo Álvarez", "Sugar Ray Leonard", "Rocky Marciano", "Joe Frazier", "George Foreman",
-        "Evander Holyfield", "Lennox Lewis", "Tyson Fury", "Oleksandr Usyk", "Katie Taylor",
-        "Erling Haaland", "Kevin De Bruyne", "Luka Modrić", "Andrés Iniesta", "Xavi Hernández",
-        "Sergio Ramos", "Carles Puyol", "Iker Casillas", "Gianluigi Buffon", "Paolo Maldini",
-        "Andrea Pirlo", "Roberto Baggio", "Johan Cruyff", "Franz Beckenbauer", "Gerd Müller",
-        "Miroslav Klose", "Ronaldo Nazário", "Kaká", "Romário", "Cafu",
-        "Didier Drogba", "Samuel Eto'o", "Mohamed Salah", "Sadio Mané", "Son Heung-min",
-        "Alexia Putellas", "Aitana Bonmatí", "Megan Rapinoe", "Marta Vieira", "Birgit Prinz",
-        "Gordon Ramsay", "Jamie Oliver", "Anthony Bourdain", "Julia Child", "Nigella Lawson",
-        "Oprah Winfrey", "Ellen DeGeneres", "David Letterman", "Johnny Carson", "Conan O'Brien",
-        "Stephen Colbert", "Jon Stewart", "Jimmy Fallon", "Trevor Noah", "Jerry Seinfeld",
-        "Larry David", "Ricky Gervais", "Louis C.K.", "Ali Wong", "Hannah Gadsby",
-        "Bear Grylls", "Steve Irwin", "David Attenborough", "Jacques Cousteau", "Jane Goodall",
-        "Dian Fossey", "Marco Polo", "Ibn Battuta", "Ferdinand Magellan", "Ernest Shackleton",
-        "Roald Amundsen", "Amelia Earhart", "Charles Lindbergh", "Wright Brothers", "Johannes Gutenberg",
-        "Confucius", "Laozi", "Siddhartha Gautama", " Socrates", "Plato",
-        "Aristotle", "Pythagoras", "Archimedes", "Euclid", "Hypatia",
-        "Hammurabi", "Cyrus the Great", "Ashoka", "Qin Shi Huang", "Saladin",
-        "Richard the Lionheart", "Charlemagne", "Attila the Hun", "Spartacus", "Hannibal Barca",
-        "Leonidas", "Pericles", "Suleiman the Magnificent", "Catherine the Great", "Peter the Great",
-        "Ivan the Terrible", "Oliver Cromwell", "Simon Bolivar", "Jose de San Martin", "Emiliano Zapata",
-        "Pancho Villa", "Che Guevara", "Fidel Castro", "Rosa Parks", "Harriet Tubman",
-        "Susan B. Anthony", "Emmeline Pankhurst", "Nelson Rockefeller", "Andrew Carnegie", "John D. Rockefeller",
-        "Henry Ford", "Thomas Edison", "Alexander Graham Bell", "Guglielmo Marconi", "Samuel Morse"
-      ];
-
-      function buildDedupedSet2(set1List, candidates, targetCount) {
-        const seen = new Set(set1List.map(normalizeName));
-        const result = [];
-
-        for (let i = 0; i < candidates.length && result.length < targetCount; i++) {
-          const raw = String(candidates[i] || '').trim();
-          const norm = normalizeName(raw);
-          if (!norm || seen.has(norm)) continue;
-          seen.add(norm);
-          result.push(raw);
-        }
-
-        // Deterministic fallback generator if needed to reach exact targetCount
-        let counter = 1;
-        while (result.length < targetCount) {
-          const candidate = 'Global Icon #' + counter;
-          const norm = normalizeName(candidate);
-          if (!seen.has(norm)) {
-            seen.add(norm);
-            result.push(candidate);
-          }
-          counter++;
-        }
-
-        return result;
-      }
-
-      const SETS = {
-        set1: SET1_VERBATIM.slice(),
-        set2: buildDedupedSet2(SET1_VERBATIM, SET2_CANDIDATES, 350)
+      return {
+        set1: set1Items,
+        set2: set2Items,
+        combined: combinedItems
       };
-      SETS.combined = (function () {
-        const seen = new Set();
-        const merged = [];
-        const all = SETS.set1.concat(SETS.set2);
-        for (let i = 0; i < all.length; i++) {
-          const norm = normalizeName(all[i]);
-          if (!seen.has(norm)) {
-            seen.add(norm);
-            merged.push(all[i]);
-          }
-        }
-        return merged;
-      })();
+    }
 
-      // =====================================================================
-      // 3. CONSTANTS & PER-SET STATE
-      // =====================================================================
-      const STORAGE_PREFIX = 'party_bowl_pwa_state_v2_';
-      const TOTAL_TIME = 60;
-      const MAX_SKIPS_PER_ROUND = 3;
+    const SETS = buildSets();
 
-      let activeSetKey = 'set1';
-      let remainingNames = [];
-      let currentName = null;
-      let timeLeft = TOTAL_TIME;
-      let timerInterval = null;
-      let isRunning = false;
-      let gotCount = 0;
-      let skipCount = 0;
-      let skipsLeft = MAX_SKIPS_PER_ROUND;
-      let audioCtx = null;
+    const ACTIVE_SET_KEY = 'party_bowl_v3_active_set';
+    const STATE_PREFIX = 'party_bowl_v3_state_';
+    const ROUND_SECONDS = 60;
+    const MAX_SKIPS = 3;
 
-      // =====================================================================
-      // 4. DOM ELEMENTS
-      // =====================================================================
-      const bowlCounterEl = document.getElementById('bowl-counter');
-      const btnResetGame = document.getElementById('btn-reset-game');
-      const setBtnSet1 = document.getElementById('set-btn-set1');
-      const setBtnSet2 = document.getElementById('set-btn-set2');
-      const setBtnCombined = document.getElementById('set-btn-combined');
-      const setButtons = {
-        set1: setBtnSet1,
-        set2: setBtnSet2,
-        combined: setBtnCombined
-      };
+    let currentSetKey = 'set2';
+    let deck = [];
+    let currentIndex = 0;
+    let currentCard = null;
+    let gotIt = 0;
+    let skipped = 0;
+    let skipsUsed = 0;
+    let timeLeft = ROUND_SECONDS;
+    let roundActive = false;
+    let timerId = null;
 
-      const timerDisplayEl = document.getElementById('timer-display');
-      const timerToggleBtn = document.getElementById('timer-toggle-btn');
-      const timerBtnIcon = document.getElementById('timer-btn-icon');
-      const timerBtnText = document.getElementById('timer-btn-text');
-      const timerResetBtn = document.getElementById('timer-reset-btn');
-      const progressFillEl = document.getElementById('progress-fill');
-
-      const cardEl = document.getElementById('card');
-      const nameDisplayEl = document.getElementById('name-display');
-      const subHintEl = document.getElementById('sub-hint');
-      const playAgainBtn = document.getElementById('play-again-btn');
-
-      const scoreGotEl = document.getElementById('score-got');
-      const scoreSkipEl = document.getElementById('score-skip');
-      const skipsPillEl = document.getElementById('skips-pill');
-      const skipsLeftEl = document.getElementById('skips-left');
-      const noSkipsNoticeEl = document.getElementById('no-skips-notice');
-
-      const btnSkip = document.getElementById('btn-skip');
-      const btnGot = document.getElementById('btn-got');
-
-      const timesupModal = document.getElementById('timesup-modal');
-      const btnNextRound = document.getElementById('btn-next-round');
-
-      const resetModal = document.getElementById('reset-modal');
-      const resetModalTextEl = document.getElementById('reset-modal-text');
-      const btnResetCancel = document.getElementById('btn-reset-cancel');
-      const btnResetConfirm = document.getElementById('btn-reset-confirm');
-
-      // =====================================================================
-      // 5. PER-SET PERSISTENCE (localStorage)
-      // =====================================================================
-      function getStorageKey(setKey) {
-        return STORAGE_PREFIX + setKey;
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
+      return copy;
+    }
 
-      function saveSetState(setKey) {
-        try {
-          const state = {
-            remainingNames: remainingNames,
-            currentName: currentName,
-            gotCount: gotCount,
-            skipCount: skipCount,
-            skipsLeft: skipsLeft,
-            timeLeft: timeLeft
-          };
-          localStorage.setItem(getStorageKey(setKey), JSON.stringify(state));
-        } catch (e) {
-          // Ignore storage quota errors
-        }
-      }
-
-      function loadSetState(setKey) {
-        try {
-          const raw = localStorage.getItem(getStorageKey(setKey));
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.remainingNames)) return null;
-          return parsed;
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function clearSetState(setKey) {
-        try {
-          localStorage.removeItem(getStorageKey(setKey));
-        } catch (e) {
-          // Ignore errors
-        }
-      }
-
-      // =====================================================================
-      // 6. HELPERS (Fisher-Yates Shuffle & Web Audio API)
-      // =====================================================================
-      function shuffle(array) {
-        const arr = array.slice();
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const temp = arr[i];
-          arr[i] = arr[j];
-          arr[j] = temp;
-        }
-        return arr;
-      }
-
-      function unlockAudio() {
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          if (!audioCtx) {
-            audioCtx = new AudioContextClass();
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-        } catch (e) {
-          // Ignore audio errors
-        }
-      }
-
-      function playTone(freq, delay, duration, type, volume) {
-        if (!audioCtx) return;
-        try {
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type || 'sine';
-          osc.frequency.setValueAtTime(freq, now + delay);
-          gain.gain.setValueAtTime(0.001, now + delay);
-          gain.gain.exponentialRampToValueAtTime(volume || 0.25, now + delay + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + delay);
-          osc.stop(now + delay + duration + 0.02);
-        } catch (e) {
-          // Ignore playback errors
-        }
-      }
-
-      function playSound(kind) {
-        unlockAudio();
-        if (!audioCtx) return;
-        if (kind === 'got') {
-          playTone(523.25, 0, 0.08, 'triangle', 0.18);
-          playTone(659.25, 0.07, 0.11, 'triangle', 0.2);
-        } else if (kind === 'skip') {
-          playTone(220, 0, 0.12, 'sine', 0.18);
-        } else if (kind === 'tick') {
-          playTone(440, 0, 0.045, 'sine', 0.1);
-        } else if (kind === 'alarm') {
-          playTone(880, 0.0, 0.16, 'square', 0.26);
-          playTone(880, 0.22, 0.16, 'square', 0.26);
-          playTone(880, 0.44, 0.16, 'square', 0.26);
-          playTone(1046.5, 0.68, 0.42, 'square', 0.3);
-        }
-      }
-
-      // =====================================================================
-      // 7. UI UPDATES
-      // =====================================================================
-      function getSetLabel(setKey) {
-        if (setKey === 'set2') return 'Set 2';
-        if (setKey === 'combined') return 'Combined';
-        return 'Set 1';
-      }
-
-      function updateSetSelectorUI() {
-        Object.keys(setButtons).forEach(function (key) {
-          if (key === activeSetKey) {
-            setButtons[key].classList.add('active');
-          } else {
-            setButtons[key].classList.remove('active');
-          }
-        });
-        setBtnCombined.textContent = 'Combined (' + SETS.combined.length + ')';
-      }
-
-      function updateUI() {
-        const totalInSet = SETS[activeSetKey].length;
-        bowlCounterEl.textContent = remainingNames.length + ' / ' + totalInSet + ' left · ' + getSetLabel(activeSetKey);
-        scoreGotEl.textContent = String(gotCount);
-        scoreSkipEl.textContent = String(skipCount);
-        skipsLeftEl.textContent = skipsLeft + ' / ' + MAX_SKIPS_PER_ROUND;
-
-        if (skipsLeft === 0) {
-          skipsPillEl.classList.add('empty');
-          noSkipsNoticeEl.classList.remove('hidden');
-          btnSkip.textContent = '0 skips left';
-        } else {
-          skipsPillEl.classList.remove('empty');
-          noSkipsNoticeEl.classList.add('hidden');
-          btnSkip.textContent = 'Skip (' + skipsLeft + ' left)';
-        }
-
-        const canPlay = isRunning && currentName !== null;
-        btnGot.disabled = !canPlay;
-        btnSkip.disabled = !canPlay || skipsLeft === 0;
-
-        if (canPlay) {
-          cardEl.classList.add('interactive');
-        } else {
-          cardEl.classList.remove('interactive');
-        }
-      }
-
-      function updateTimerUI() {
-        timerDisplayEl.textContent = String(timeLeft);
-        const pct = Math.max(0, (timeLeft / TOTAL_TIME) * 100);
-        progressFillEl.style.width = pct + '%';
-
-        timerDisplayEl.classList.remove('warning', 'urgent');
-        if (timeLeft <= 10) {
-          timerDisplayEl.classList.add('urgent');
-        } else if (timeLeft <= 20) {
-          timerDisplayEl.classList.add('warning');
-        }
-      }
-
-      function triggerPop() {
-        nameDisplayEl.classList.remove('pop');
-        void nameDisplayEl.offsetWidth;
-        nameDisplayEl.classList.add('pop');
-      }
-
-      // =====================================================================
-      // 8. GAME LOGIC
-      // =====================================================================
-      function initFreshSet(setKey) {
-        clearSetState(setKey);
-        remainingNames = shuffle(SETS[setKey]);
-        currentName = null;
-        gotCount = 0;
-        skipCount = 0;
-        skipsLeft = MAX_SKIPS_PER_ROUND;
-        timeLeft = TOTAL_TIME;
-        isRunning = false;
-        clearInterval(timerInterval);
-        timerInterval = null;
-
-        timerBtnIcon.textContent = '▶';
-        timerBtnText.textContent = 'Start';
-        timerToggleBtn.classList.remove('running');
-
-        nameDisplayEl.textContent = 'Press Start to draw your first name';
-        nameDisplayEl.className = 'name-display';
-        subHintEl.textContent = 'Press Start above to begin the 60s timer';
-        subHintEl.classList.remove('hidden');
-        playAgainBtn.classList.add('hidden');
-        timesupModal.classList.add('hidden');
-        resetModal.classList.add('hidden');
-
-        saveSetState(setKey);
-        updateSetSelectorUI();
-        updateTimerUI();
-        updateUI();
-      }
-
-      function switchSet(nextSetKey) {
-        if (!SETS[nextSetKey]) return;
-
-        // Persist current set's state before switching
-        if (isRunning) {
-          pauseTimer(false);
-        } else {
-          saveSetState(activeSetKey);
-        }
-
-        activeSetKey = nextSetKey;
-        const saved = loadSetState(activeSetKey);
-        const totalInSet = SETS[activeSetKey].length;
-
-        if (!saved) {
-          initFreshSet(activeSetKey);
-          return;
-        }
-
-        remainingNames = saved.remainingNames;
-        currentName = saved.currentName || null;
-        gotCount = typeof saved.gotCount === 'number' ? saved.gotCount : 0;
-        skipCount = typeof saved.skipCount === 'number' ? saved.skipCount : 0;
-        skipsLeft = typeof saved.skipsLeft === 'number' ? saved.skipsLeft : MAX_SKIPS_PER_ROUND;
-        timeLeft = typeof saved.timeLeft === 'number' ? saved.timeLeft : TOTAL_TIME;
-        isRunning = false;
-        timesupModal.classList.add('hidden');
-        resetModal.classList.add('hidden');
-
-        if (remainingNames.length === 0 && currentName === null) {
-          nameDisplayEl.textContent = 'Bowl Empty!';
-          nameDisplayEl.className = 'name-display celebrity';
-          subHintEl.textContent = 'All ' + totalInSet + ' names have been drawn.';
-          subHintEl.classList.remove('hidden');
-          playAgainBtn.classList.remove('hidden');
-          timerBtnIcon.textContent = '▶';
-          timerBtnText.textContent = 'Start';
-          timerToggleBtn.classList.remove('running');
-        } else if (currentName !== null && timeLeft > 0 && timeLeft < TOTAL_TIME) {
-          timerBtnIcon.textContent = '▶';
-          timerBtnText.textContent = 'Resume';
-          timerToggleBtn.classList.remove('running');
-          nameDisplayEl.textContent = 'Paused — Press Resume to continue';
-          nameDisplayEl.className = 'name-display';
-          subHintEl.textContent = 'Saved ' + getSetLabel(activeSetKey) + ' progress restored';
-          subHintEl.classList.remove('hidden');
-          playAgainBtn.classList.add('hidden');
-        } else {
-          timerBtnIcon.textContent = '▶';
-          timerBtnText.textContent = 'Start';
-          timerToggleBtn.classList.remove('running');
-          nameDisplayEl.textContent = 'Press Start to draw your first name';
-          nameDisplayEl.className = 'name-display';
-          subHintEl.textContent = 'Press Start above to begin the 60s timer';
-          subHintEl.classList.remove('hidden');
-          playAgainBtn.classList.add('hidden');
-        }
-
-        updateSetSelectorUI();
-        updateTimerUI();
-        updateUI();
-      }
-
-      function drawNextName(action) {
-        if (!isRunning) return;
-
-        if (action === 'got' && currentName !== null) {
-          gotCount++;
-          playSound('got');
-        } else if (action === 'skip' && currentName !== null) {
-          if (skipsLeft <= 0) return;
-          skipsLeft--;
-          skipCount++;
-          playSound('skip');
-        }
-
-        if (remainingNames.length === 0) {
-          currentName = null;
-          pauseTimer(false);
-          nameDisplayEl.textContent = 'Bowl Empty!';
-          nameDisplayEl.className = 'name-display celebrity';
-          subHintEl.textContent = 'All ' + SETS[activeSetKey].length + ' names have been drawn.';
-          subHintEl.classList.remove('hidden');
-          playAgainBtn.classList.remove('hidden');
-          saveSetState(activeSetKey);
-          updateUI();
-          return;
-        }
-
-        currentName = remainingNames.pop();
-        nameDisplayEl.textContent = currentName;
-        nameDisplayEl.className = 'name-display celebrity';
-        subHintEl.textContent = '';
-        subHintEl.classList.add('hidden');
-        playAgainBtn.classList.add('hidden');
-        triggerPop();
-        saveSetState(activeSetKey);
-        updateUI();
-      }
-
-      function startTimer() {
-        unlockAudio();
-        if (remainingNames.length === 0 && currentName === null) {
-          initFreshSet(activeSetKey);
-        }
-        if (timeLeft <= 0) {
-          timeLeft = TOTAL_TIME;
-          skipsLeft = MAX_SKIPS_PER_ROUND;
-        }
-
-        isRunning = true;
-        timerBtnIcon.textContent = '⏸';
-        timerBtnText.textContent = 'Pause';
-        timerToggleBtn.classList.add('running');
-        timesupModal.classList.add('hidden');
-
-        if (currentName === null) {
-          drawNextName('start');
-        } else {
-          nameDisplayEl.textContent = currentName;
-          nameDisplayEl.className = 'name-display celebrity';
-          subHintEl.textContent = '';
-          subHintEl.classList.add('hidden');
-          triggerPop();
-          saveSetState(activeSetKey);
-          updateUI();
-        }
-
-        updateTimerUI();
-
-        clearInterval(timerInterval);
-        timerInterval = setInterval(function () {
-          timeLeft--;
-          saveSetState(activeSetKey);
-          updateTimerUI();
-
-          if (timeLeft > 0 && timeLeft <= 5) {
-            playSound('tick');
-          }
-
-          if (timeLeft <= 0) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            isRunning = false;
-            timerBtnIcon.textContent = '▶';
-            timerBtnText.textContent = 'Start';
-            timerToggleBtn.classList.remove('running');
-
-            playSound('alarm');
-            if (navigator.vibrate) {
-              navigator.vibrate([300, 100, 300, 100, 400]);
-            }
-
-            saveSetState(activeSetKey);
-            updateUI();
-            timesupModal.classList.remove('hidden');
-          }
-        }, 1000);
-      }
-
-      function pauseTimer(showPausedScreen) {
-        isRunning = false;
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerBtnIcon.textContent = '▶';
-        timerBtnText.textContent = (timeLeft > 0 && timeLeft < TOTAL_TIME && currentName !== null) ? 'Resume' : 'Start';
-        timerToggleBtn.classList.remove('running');
-
-        if (showPausedScreen && currentName !== null) {
-          nameDisplayEl.textContent = 'Paused — Press Resume to continue';
-          nameDisplayEl.className = 'name-display';
-          subHintEl.textContent = 'The current name is hidden while paused';
-          subHintEl.classList.remove('hidden');
-        }
-        saveSetState(activeSetKey);
-        updateUI();
-      }
-
-      function resetRound() {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        isRunning = false;
-        timeLeft = TOTAL_TIME;
-        currentName = null;
-        skipsLeft = MAX_SKIPS_PER_ROUND;
-
-        timerBtnIcon.textContent = '▶';
-        timerBtnText.textContent = 'Start';
-        timerToggleBtn.classList.remove('running');
-
-        nameDisplayEl.textContent = 'Press Start to draw your first name';
-        nameDisplayEl.className = 'name-display';
-        subHintEl.textContent = 'Press Start above to begin the 60s timer';
-        subHintEl.classList.remove('hidden');
-        playAgainBtn.classList.add('hidden');
-        timesupModal.classList.add('hidden');
-
-        saveSetState(activeSetKey);
-        updateTimerUI();
-        updateUI();
-      }
-
-      // =====================================================================
-      // 9. EVENT LISTENERS
-      // =====================================================================
-      setBtnSet1.addEventListener('click', function () { switchSet('set1'); });
-      setBtnSet2.addEventListener('click', function () { switchSet('set2'); });
-      setBtnCombined.addEventListener('click', function () { switchSet('combined'); });
-
-      timerToggleBtn.addEventListener('click', function () {
-        if (isRunning) {
-          pauseTimer(true);
-        } else {
-          startTimer();
-        }
-      });
-
-      timerResetBtn.addEventListener('click', resetRound);
-
-      cardEl.addEventListener('click', function (e) {
-        if (e.target === playAgainBtn) return;
-        if (isRunning && currentName !== null) {
-          drawNextName('got');
-        }
-      });
-
-      btnGot.addEventListener('click', function () {
-        if (isRunning && currentName !== null) {
-          drawNextName('got');
-        }
-      });
-
-      btnSkip.addEventListener('click', function () {
-        if (isRunning && currentName !== null && skipsLeft > 0) {
-          drawNextName('skip');
-        }
-      });
-
-      btnNextRound.addEventListener('click', resetRound);
-      playAgainBtn.addEventListener('click', function () { initFreshSet(activeSetKey); });
-
-      btnResetGame.addEventListener('click', function () {
-        resetModalTextEl.textContent = 'This will clear saved progress and reshuffle ' + getSetLabel(activeSetKey) + '.';
-        resetModal.classList.remove('hidden');
-      });
-      btnResetCancel.addEventListener('click', function () {
-        resetModal.classList.add('hidden');
-      });
-      btnResetConfirm.addEventListener('click', function () {
-        initFreshSet(activeSetKey);
-      });
-
-      // Keyboard shortcuts (locked unless timer is actively running)
-      document.addEventListener('keydown', function (e) {
-        if (!isRunning || currentName === null) return;
-        if (e.code === 'Space' || e.code === 'Enter') {
-          e.preventDefault();
-          drawNextName('got');
-        } else if (e.key === 's' || e.key === 'S') {
-          if (skipsLeft > 0) {
-            e.preventDefault();
-            drawNextName('skip');
-          }
-        }
-      });
-
-      // Initialize active set from saved state or start fresh
-      switchSet(activeSetKey);
-    })();
-  </script>
-
-  <script>
-    // Pull-to-refresh auf Android/Chrome zusätzlich per Style unterdrücken
-    document.documentElement.style.overscrollBehaviorY = 'none';
-    document.body.style.overscrollBehaviorY = 'none';
-
-    const ACTIVE_SET_KEY = 'party_bowl_active_set';
-    const STATE_KEY_PREFIX = 'party_bowl_pwa_state_v2_';
-
-    // Hinweis: SET1_VERBATIM und SETS.set2 / SETS.combined bleiben unverändert,
-    // falls sie bei dir in einer eigenen Datei oder weiter oben stehen.
-    // Falls nicht, lasse deinen bestehenden NAMES/SETS-Block stehen und
-    // ersetze ab der State-Logik darunter.
-
-    function getStateKey(setKey) {
-      return STATE_KEY_PREFIX + (setKey || currentSetKey || 'set2');
+    function stateKey(key = currentSetKey) {
+      return STATE_PREFIX + key;
     }
 
     function saveState() {
       try {
         localStorage.setItem(ACTIVE_SET_KEY, currentSetKey);
-        const payload = {
+        const data = {
           setKey: currentSetKey,
-          deck: Array.isArray(deck) ? deck : [],
-          currentIndex: typeof currentIndex === 'number' ? currentIndex : 0,
-          currentCard: typeof currentCard === 'string' ? currentCard : null,
-          gotIt: typeof gotIt === 'number' ? gotIt : 0,
-          skipped: typeof skipped === 'number' ? skipped : 0,
-          skipsUsed: typeof skipsUsed === 'number' ? skipsUsed : 0,
-          timeLeft: typeof timeLeft === 'number' ? timeLeft : 60,
-          roundActive: Boolean(roundActive),
-          updatedAt: Date.now()
+          deck,
+          currentIndex,
+          currentCard,
+          gotIt,
+          skipped,
+          skipsUsed,
+          timeLeft,
+          savedAt: Date.now()
         };
-        localStorage.setItem(getStateKey(currentSetKey), JSON.stringify(payload));
-      } catch (e) {
-        console.warn('saveState failed:', e);
+        localStorage.setItem(stateKey(currentSetKey), JSON.stringify(data));
+        const el = document.getElementById('saveStatus');
+        if (el) el.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch (err) {
+        console.warn('localStorage save error:', err);
       }
     }
 
-    function loadState(setKey) {
+    function initFreshDeck(setKey) {
+      currentSetKey = setKey;
+      deck = shuffle(SETS[setKey] || SETS.set2);
+      currentIndex = 0;
+      currentCard = deck[0] || null;
+      gotIt = 0;
+      skipped = 0;
+      skipsUsed = 0;
+      timeLeft = ROUND_SECONDS;
+      roundActive = false;
+      stopTimer();
+      saveState();
+      renderUI();
+    }
+
+    function loadOrInitSet(setKey) {
+      currentSetKey = SETS[setKey] ? setKey : 'set2';
+      stopTimer();
+      roundActive = false;
       try {
-        const raw = localStorage.getItem(getStateKey(setKey));
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.deck) || parsed.deck.length === 0) {
-          return false;
+        const raw = localStorage.getItem(stateKey(currentSetKey));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.deck) && parsed.deck.length > 0) {
+            deck = parsed.deck;
+            currentIndex = Number(parsed.currentIndex) || 0;
+            currentCard = parsed.currentCard || deck[currentIndex] || null;
+            gotIt = Number(parsed.gotIt) || 0;
+            skipped = Number(parsed.skipped) || 0;
+            skipsUsed = Number(parsed.skipsUsed) || 0;
+            timeLeft = typeof parsed.timeLeft === 'number' ? parsed.timeLeft : ROUND_SECONDS;
+            saveState();
+            renderUI();
+            return;
+          }
         }
-        deck = parsed.deck;
-        currentIndex = typeof parsed.currentIndex === 'number' ? parsed.currentIndex : 0;
-        currentCard = typeof parsed.currentCard === 'string' ? parsed.currentCard : (deck[currentIndex] || null);
-        gotIt = typeof parsed.gotIt === 'number' ? parsed.gotIt : 0;
-        skipped = typeof parsed.skipped === 'number' ? parsed.skipped : 0;
-        skipsUsed = typeof parsed.skipsUsed === 'number' ? parsed.skipsUsed : 0;
-        timeLeft = typeof parsed.timeLeft === 'number' ? parsed.timeLeft : 60;
-        roundActive = false; // Nach Reload immer sicher pausiert starten
-        return true;
-      } catch (e) {
-        console.warn('loadState failed:', e);
-        return false;
+      } catch (err) {
+        console.warn('localStorage load error:', err);
+      }
+      initFreshDeck(currentSetKey);
+    }
+
+    function selectSet(setKey) {
+      saveState();
+      loadOrInitSet(setKey);
+    }
+
+    function resetCurrentSet() {
+      initFreshDeck(currentSetKey);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
       }
     }
 
-    function restoreAppState() {
-      const savedSet = localStorage.getItem(ACTIVE_SET_KEY);
-      if (savedSet && typeof SETS !== 'undefined' && SETS[savedSet]) {
-        currentSetKey = savedSet;
-      }
-      const restored = loadState(currentSetKey);
-      if (!restored && typeof initSet === 'function') {
-        initSet(currentSetKey, false);
+    function playAlarm() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        for (let i = 0; i < 4; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          gain.gain.value = 0.15;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const start = ctx.currentTime + i * 0.22;
+          osc.start(start);
+          osc.stop(start + 0.14);
+        }
+        if (navigator.vibrate) navigator.vibrate([160, 80, 160, 80, 260]);
+      } catch (_) {}
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          roundActive = false;
+          stopTimer();
+          playAlarm();
+          saveState();
+          renderUI();
+          return;
+        }
         saveState();
+        renderUI();
+      }, 1000);
+    }
+
+    function toggleRound() {
+      if (roundActive) {
+        roundActive = false;
+        stopTimer();
       } else {
-        if (typeof updateSetButtons === 'function') updateSetButtons();
-        if (typeof renderUI === 'function') renderUI();
+        if (timeLeft <= 0) timeLeft = ROUND_SECONDS;
+        if (!currentCard && deck.length > 0) {
+          currentCard = deck[currentIndex] || deck[0];
+        }
+        roundActive = true;
+        startTimer();
+      }
+      saveState();
+      renderUI();
+    }
+
+    function advanceCard(isSkip) {
+      if (!roundActive) return;
+      if (isSkip) {
+        if (skipsUsed >= MAX_SKIPS) return;
+        skipsUsed += 1;
+        skipped += 1;
+      } else {
+        gotIt += 1;
+      }
+
+      currentIndex += 1;
+      if (currentIndex >= deck.length) {
+        deck = shuffle(SETS[currentSetKey]);
+        currentIndex = 0;
+      }
+      currentCard = deck[currentIndex] || null;
+      saveState();
+      renderUI();
+    }
+
+    function handleGotIt() {
+      advanceCard(false);
+    }
+
+    function handleSkip() {
+      advanceCard(true);
+    }
+
+    function renderUI() {
+      document.querySelectorAll('.set-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.set === currentSetKey);
+      });
+
+      const remaining = Math.max(0, deck.length - currentIndex);
+      document.getElementById('remainingPill').textContent = `${remaining} left`;
+      document.getElementById('timerVal').textContent = timeLeft;
+      document.getElementById('gotVal').textContent = gotIt;
+      document.getElementById('skipVal').textContent = skipped;
+      document.getElementById('skipsLeftVal').textContent = Math.max(0, MAX_SKIPS - skipsUsed);
+
+      const badge = document.getElementById('catBadge');
+      const wordEl = document.getElementById('wordText');
+      const subEl = document.getElementById('subText');
+      const toggleBtn = document.getElementById('toggleBtn');
+      const gotBtn = document.getElementById('gotBtn');
+      const skipBtn = document.getElementById('skipBtn');
+
+      if (roundActive && currentCard) {
+        wordEl.textContent = currentCard.name;
+        if (currentCard.category) {
+          badge.textContent = currentCard.category;
+          badge.style.display = 'inline-block';
+        } else {
+          badge.style.display = 'none';
+        }
+        subEl.textContent = 'Round running';
+        toggleBtn.textContent = 'Pause Round';
+        gotBtn.disabled = false;
+        skipBtn.disabled = skipsUsed >= MAX_SKIPS;
+      } else {
+        badge.style.display = 'none';
+        wordEl.textContent = timeLeft === 0 ? 'Time’s Up!' : 'Paused';
+        subEl.textContent = currentCard
+          ? 'Tap Start Round to reveal current card'
+          : 'No cards left – Reset Set';
+        toggleBtn.textContent = timeLeft === 0 ? 'Next Round (60s)' : 'Start Round';
+        gotBtn.disabled = true;
+        skipBtn.disabled = true;
       }
     }
 
-    // Bei jedem Verlassen, App-Wechsel oder Reload sofort speichern
-    window.addEventListener('beforeunload', saveState);
     window.addEventListener('pagehide', saveState);
+    window.addEventListener('beforeunload', saveState);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        saveState();
-      }
+      if (document.visibilityState === 'hidden') saveState();
     });
 
-    // Beim Laden zuerst den gespeicherten Stand wiederherstellen
     document.addEventListener('DOMContentLoaded', () => {
-      restoreAppState();
+      const savedSet = localStorage.getItem(ACTIVE_SET_KEY) || 'set2';
+      loadOrInitSet(savedSet);
     });
   </script>
-
 </body>
 </html>
