@@ -3,81 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f19" />
+  <meta name="theme-color" content="#0d111d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Party Bowl PWA</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #141c2f;
-      --card-border: #263354;
-      --text: #f3f6fc;
-      --muted: #9aa7c2;
-      --accent: #4f8cff;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --bg-top: #14192b;
+      --bg-bottom: #090c14;
+      --surface: rgba(255, 255, 255, 0.055);
+      --surface-strong: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f5f7ff;
+      --muted: #9aa6c7;
+      --primary: #6c8cff;
+      --primary-glow: rgba(108, 140, 255, 0.35);
+      --got: #2fd67d;
+      --skip: #f7b538;
+      --danger: #ff6b7a;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
-      background: var(--bg);
+      background: radial-gradient(circle at 50% -10%, #242d52 0%, var(--bg-top) 36%, var(--bg-bottom) 100%);
       color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overscroll-behavior-y: none;
       touch-action: manipulation;
     }
     .app {
       min-height: 100dvh;
-      max-width: 560px;
+      max-width: 520px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px);
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
-    .topbar {
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8da6ff, #55e6a5);
+      box-shadow: 0 0 14px var(--primary-glow);
     }
     .title {
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: -0.01em;
     }
     .pill {
       font-size: 0.78rem;
+      font-weight: 600;
       color: var(--muted);
-      background: #111829;
-      border: 1px solid var(--card-border);
-      padding: 5px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
       border-radius: 999px;
-      white-space: nowrap;
+      backdrop-filter: blur(10px);
     }
-    .set-bar {
+    .segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      background: rgba(8, 11, 20, 0.72);
+      border: 1px solid var(--border);
     }
-    .set-btn {
-      background: #111829;
+    .seg-btn {
+      background: transparent;
       color: var(--muted);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
+      border: none;
+      border-radius: 12px;
       padding: 9px 6px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
-    .set-btn.active {
-      background: rgba(79, 140, 255, 0.18);
-      color: #fff;
-      border-color: var(--accent);
+    .seg-btn.active {
+      background: linear-gradient(180deg, rgba(108, 140, 255, 0.28), rgba(108, 140, 255, 0.14));
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(138, 166, 255, 0.45);
     }
     .stats {
       display: grid;
@@ -85,80 +106,109 @@
       gap: 8px;
     }
     .stat {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 8px 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 6px;
       text-align: center;
+      backdrop-filter: blur(10px);
     }
-    .stat .val { font-size: 1.15rem; font-weight: 800; }
-    .stat .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
-    .card {
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-lbl {
+      margin-top: 3px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stage {
       flex: 1;
-      min-height: 250px;
-      background: linear-gradient(180deg, #18223a 0%, #111829 100%);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 20px;
+      min-height: 268px;
+      border-radius: 28px;
+      padding: 26px 22px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(108, 140, 255, 0.18), transparent 62%),
+        linear-gradient(165deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 12px;
-      position: relative;
+      gap: 14px;
     }
-    .cat-badge {
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #9ec2ff;
-      background: rgba(79, 140, 255, 0.16);
-      border: 1px solid rgba(79, 140, 255, 0.4);
-      padding: 4px 12px;
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 14px;
       border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c8d7ff;
+      background: rgba(108, 140, 255, 0.2);
+      border: 1px solid rgba(145, 172, 255, 0.4);
     }
     .word {
-      font-size: clamp(1.65rem, 7vw, 2.5rem);
+      font-size: clamp(1.85rem, 7.6vw, 2.75rem);
       font-weight: 900;
-      line-height: 1.15;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
       word-break: break-word;
     }
-    .sub {
+    .hint {
       font-size: 0.9rem;
       color: var(--muted);
     }
-    .controls {
+    .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
     .btn {
       border: none;
-      border-radius: 14px;
-      padding: 15px 12px;
+      border-radius: 18px;
+      padding: 16px 14px;
       font-size: 1rem;
       font-weight: 800;
-      color: #fff;
       cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.16s ease;
     }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-start { grid-column: span 2; background: var(--accent); }
-    .btn-got { background: var(--accent-2); color: #06210f; }
-    .btn-skip { background: var(--warn); color: #251600; }
-    .footer-row {
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary {
+      grid-column: span 2;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7694ff 0%, #5273f2 100%);
+      box-shadow: 0 12px 26px var(--primary-glow);
+    }
+    .btn-got {
+      color: #072213;
+      background: linear-gradient(135deg, #56eb9b 0%, var(--got) 100%);
+    }
+    .btn-skip {
+      color: #2c1900;
+      background: linear-gradient(135deg, #ffd06b 0%, var(--skip) 100%);
+    }
+    .footer {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      justify-content: center;
+      padding-top: 2px;
     }
     .btn-reset {
-      background: transparent;
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      border-radius: 10px;
-      padding: 8px 12px;
+      background: rgba(255, 107, 122, 0.08);
+      color: #ff9aa5;
+      border: 1px solid rgba(255, 107, 122, 0.28);
+      border-radius: 999px;
+      padding: 9px 18px;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
@@ -167,38 +217,40 @@
 </head>
 <body>
   <div class="app">
-    <div class="topbar">
-      <div class="title">Party Bowl</div>
+    <div class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div class="title">Party Bowl</div>
+      </div>
       <div class="pill" id="remainingPill">0 left</div>
     </div>
 
-    <div class="set-bar">
-      <button class="set-btn" data-set="set1" onclick="selectSet('set1')">Set 1 (355)</button>
-      <button class="set-btn" data-set="set2" onclick="selectSet('set2')">Set 2 (350)</button>
-      <button class="set-btn" data-set="combined" onclick="selectSet('combined')">Combined</button>
+    <div class="segmented">
+      <button class="seg-btn" data-set="set1" onclick="selectSet('set1')">Set 1</button>
+      <button class="seg-btn" data-set="set2" onclick="selectSet('set2')">Set 2</button>
+      <button class="seg-btn" data-set="combined" onclick="selectSet('combined')">Combined</button>
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="val" id="timerVal">60</div><div class="lbl">Timer</div></div>
-      <div class="stat"><div class="val" id="gotVal">0</div><div class="lbl">Got It</div></div>
-      <div class="stat"><div class="val" id="skipVal">0</div><div class="lbl">Skipped</div></div>
-      <div class="stat"><div class="val" id="skipsLeftVal">3</div><div class="lbl">Skips Left</div></div>
+      <div class="stat"><div class="stat-val" id="timerVal">60</div><div class="stat-lbl">Time</div></div>
+      <div class="stat"><div class="stat-val" id="gotVal">0</div><div class="stat-lbl">Got It</div></div>
+      <div class="stat"><div class="stat-val" id="skipVal">0</div><div class="stat-lbl">Skipped</div></div>
+      <div class="stat"><div class="stat-val" id="skipsLeftVal">3</div><div class="stat-lbl">Skips</div></div>
     </div>
 
-    <div class="card">
-      <div class="cat-badge" id="catBadge" style="display:none;"></div>
-      <div class="word" id="wordText">Press Start</div>
-      <div class="sub" id="subText">Paused – tap Start to reveal</div>
+    <div class="stage">
+      <div class="category-chip" id="catBadge" style="display:none;"></div>
+      <div class="word" id="wordText">Ready</div>
+      <div class="hint" id="subText">Tap Start to reveal the card</div>
     </div>
 
-    <div class="controls">
-      <button class="btn btn-start" id="toggleBtn" onclick="toggleRound()">Start Round</button>
+    <div class="actions">
+      <button class="btn btn-primary" id="toggleBtn" onclick="toggleRound()">Start Round</button>
       <button class="btn btn-got" id="gotBtn" onclick="handleGotIt()" disabled>Got It</button>
       <button class="btn btn-skip" id="skipBtn" onclick="handleSkip()" disabled>Skip</button>
     </div>
 
-    <div class="footer-row">
-      <span class="sub" id="saveStatus">Saved locally</span>
+    <div class="footer">
       <button class="btn-reset" onclick="resetCurrentSet()">Reset Set</button>
     </div>
   </div>
@@ -314,7 +366,7 @@
       ["Espresso", "Food & Drink"], ["Matcha Latte", "Food & Drink"], ["Pretzel", "Food & Drink"],
       ["Schnitzel", "Food & Drink"], ["Fondue", "Food & Drink"], ["Hummus", "Food & Drink"],
       ["Falafel", "Food & Drink"], ["Baklava", "Food & Drink"], ["Ceviche", "Food & Drink"],
-      ["Empanadas", "Food & Drink"], [" Churros", "Food & Drink"], ["Kimchi", "Food & Drink"],
+      ["Empanadas", "Food & Drink"], ["Churros", "Food & Drink"], ["Kimchi", "Food & Drink"],
       ["Dumplings", "Food & Drink"], ["Croque Monsieur", "Food & Drink"], ["Poutine", "Food & Drink"],
       ["Gumbo", "Food & Drink"], ["Nachos", "Food & Drink"], ["Quesadilla", "Food & Drink"],
       ["Bubble Tea", "Food & Drink"], ["Sangria", "Food & Drink"], ["Mojito", "Food & Drink"],
@@ -430,7 +482,7 @@
       ["Niagara Falls", "Nature & Animals"], ["Victoria Falls", "Nature & Animals"],
       ["Dead Sea", "Nature & Animals"], ["Great Barrier Reef", "Nature & Animals"],
       ["Volcano", "Nature & Animals"], ["Tsunami", "Nature & Animals"], ["Glacier", "Nature & Animals"],
-      ["Coral Reef", "Nature & Animals"], [" Redwood Forest", "Nature & Animals"],
+      ["Coral Reef", "Nature & Animals"], ["Redwood Forest", "Nature & Animals"],
       ["Savanna", "Nature & Animals"], ["Tundra", "Nature & Animals"], ["Geyser", "Nature & Animals"],
       ["Canyon", "Nature & Animals"], ["Fjord", "Nature & Animals"], ["Archipelago", "Nature & Animals"],
       ["Bamboo Forest", "Nature & Animals"]
@@ -457,11 +509,7 @@
       const set1Items = SET1_VERBATIM.map(name => ({ name, category: null }));
       const combinedItems = [...set1Items, ...set2Items];
 
-      return {
-        set1: set1Items,
-        set2: set2Items,
-        combined: combinedItems
-      };
+      return { set1: set1Items, set2: set2Items, combined: combinedItems };
     }
 
     const SETS = buildSets();
@@ -510,8 +558,6 @@
           savedAt: Date.now()
         };
         localStorage.setItem(stateKey(currentSetKey), JSON.stringify(data));
-        const el = document.getElementById('saveStatus');
-        if (el) el.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       } catch (err) {
         console.warn('localStorage save error:', err);
       }
@@ -659,7 +705,7 @@
     }
 
     function renderUI() {
-      document.querySelectorAll('.set-btn').forEach(btn => {
+      document.querySelectorAll('.seg-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.set === currentSetKey);
       });
 
@@ -681,7 +727,7 @@
         wordEl.textContent = currentCard.name;
         if (currentCard.category) {
           badge.textContent = currentCard.category;
-          badge.style.display = 'inline-block';
+          badge.style.display = 'inline-flex';
         } else {
           badge.style.display = 'none';
         }
