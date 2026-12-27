@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Party Bowl">
+  <title>Party Bowl</title>
+
+  <!-- Inline Data-URI SVG App Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%230a0a0c'/%3E%3Crect x='14' y='14' width='164' height='164' rx='36' fill='url(%23g)'/%3E%3Cpath d='M46 94h100c0 30-22 52-50 52S46 124 46 94z' fill='%23ffffff'/%3E%3Crect x='42' y='86' width='108' height='12' rx='6' fill='%23f4f4f5'/%3E%3Crect x='108' y='44' width='10' height='50' rx='5' transform='rotate(24 113 69)' fill='%23fde047'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%230a0a0c'/%3E%3Crect x='14' y='14' width='164' height='164' rx='36' fill='url(%23g)'/%3E%3Cpath d='M46 94h100c0 30-22 52-50 52S46 124 46 94z' fill='%23ffffff'/%3E%3Crect x='42' y='86' width='108' height='12' rx='6' fill='%23f4f4f5'/%3E%3Crect x='108' y='44' width='10' height='50' rx='5' transform='rotate(24 113 69)' fill='%23fde047'/%3E%3C/svg%3E">
+
+  <!-- Inline Data-URI Web App Manifest for Standalone PWA Installation -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Party%20Bowl%22%2C%22short_name%22%3A%22Party%20Bowl%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%230a0a0c%22%2C%22theme_color%22%3A%22%230a0a0c%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'44'%2520fill%3D'%25238b5cf6'%2F%253E%253Cpath%2520d%3D'M46%252094h100c0%252030-22%252052-50%252052S46%2520124%252046%252094z'%2520fill%3D'%2523ffffff'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: #0a0a0c;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    /* Compact Mobile-First Container with Safe Bottom Padding */
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background-color: #111115;
+      border: 1px solid #27272a;
+      border-radius: 24px;
+      margin: 10px 12px;
+      padding: 14px 14px 100px 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6, #ec4899, #f59e0b);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .bowl-counter {
+      font-size: 12px;
+      font-weight: 500;
+      color: #a1a1aa;
+      margin-top: 1px;
+    }
+
+    .btn-reset-game {
+      background-color: #18181b;
+      color: #a1a1aa;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-reset-game:active {
+      background-color: #27272a;
+      color: #ffffff;
+    }
+
+    /* Timer Bar */
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 6px 10px;
+      gap: 8px;
+    }
+
+    .timer-display {
+      font-size: 26px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #10b981;
+      min-width: 44px;
+      text-align: center;
+      line-height: 1;
+      transition: color 0.2s ease;
+    }
+
+    .timer-display.warning {
+      color: #f59e0b;
+    }
+
+    .timer-display.urgent {
+      color: #f43f5e;
+      animation: pulse 0.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-timer-toggle {
+      background-color: #27272a;
+      color: #f4f4f5;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-timer-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .btn-timer-toggle.running {
+      background-color: #3f3f46;
+      border-color: #52525b;
+    }
+
+    .btn-timer-reset {
+      background-color: #27272a;
+      color: #d4d4d8;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      width: 34px;
+      height: 34px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-timer-reset:active {
+      transform: scale(0.94);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background-color: #27272a;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: -4px;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      transition: width 1s linear;
+    }
+
+    /* Main Card */
+    .card {
+      width: 100%;
+      min-height: 185px;
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 20px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: default;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .card.interactive {
+      cursor: pointer;
+      border-color: #3f3f46;
+    }
+
+    .card.interactive:active {
+      transform: scale(0.985);
+      background-color: #1f1f24;
+    }
+
+    .name-display {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .name-display.celebrity {
+      font-size: 32px;
+      line-height: 1.18;
+    }
+
+    .sub-hint {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #a1a1aa;
+      line-height: 1.35;
+    }
+
+    .btn-play-again {
+      margin-top: 14px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: none;
+      background-color: #10b981;
+      color: #0a0a0c;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop {
+      animation: popIn 0.18s ease-out;
+    }
+
+    /* Score Row */
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a1a1aa;
+      padding: 2px 0;
+    }
+
+    .score-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .score-item strong {
+      color: #ffffff;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.got { background-color: #10b981; }
+    .dot.skip { background-color: #f59e0b; }
+
+    .skips-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: #18181b;
+      border: 1px solid #3f3f46;
+      color: #fcd34d;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .skips-pill strong {
+      color: #ffffff;
+    }
+
+    .skips-pill.empty {
+      border-color: rgba(244, 63, 94, 0.45);
+      background-color: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+    }
+
+    /* No Skips Notice */
+    .no-skips-notice {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fda4af;
+      background-color: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      align-self: center;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-action {
+      border-radius: 16px;
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-action:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-skip {
+      background-color: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .btn-got {
+      background-color: #10b981;
+      border: 1px solid #10b981;
+      color: #0a0a0c;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Overlay Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-emoji {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: #a1a1aa;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-modal {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      background-color: #10b981;
+      color: #0a0a0c;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-modal.secondary {
+      background-color: #27272a;
+      color: #f4f4f5;
+      border: 1px solid #3f3f46;
+    }
+
+    .btn-modal.danger {
+      background-color: #f43f5e;
+      color: #ffffff;
+    }
+
+    .btn-modal:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-accent"></div>
+
+    <!-- Header Row -->
+    <header class="header">
+      <div class="header-left">
+        <div class="brand-icon" aria-hidden="true">🥣</div>
+        <div class="brand-info">
+          <div class="brand-title">Party Bowl</div>
+          <div id="bowl-counter" class="bowl-counter">350 / 350 left</div>
+        </div>
+      </div>
+      <button id="btn-reset-game" type="button" class="btn-reset-game" title="Reset entire game and saved progress">
+        Reset Game
+      </button>
+    </header>
+
+    <!-- Timer Bar -->
+    <div class="timer-bar">
+      <div id="timer-display" class="timer-display">60</div>
+      <div class="timer-controls">
+        <button id="timer-toggle-btn" type="button" class="btn-timer-toggle">
+          <span id="timer-btn-icon">▶</span>
+          <span id="timer-btn-text">Start</span>
+        </button>
+        <button id="timer-reset-btn" type="button" class="btn-timer-reset" title="Reset Timer (60s)" aria-label="Reset Timer">
+          ↺
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <!-- Main Card Area (No extra hint text while active) -->
+    <main id="card" class="card" role="button" tabindex="0" aria-label="Current Name Card">
+      <h2 id="name-display" class="name-display">Press Start to draw your first name</h2>
+      <p id="sub-hint" class="sub-hint">Press Start above to begin the 60s timer</p>
+      <button id="play-again-btn" type="button" class="btn-play-again hidden">Play Again</button>
+    </main>
+
+    <!-- Score Row -->
+    <div class="score-row">
+      <span class="score-item"><span class="dot got"></span>Got It: <strong id="score-got">0</strong></span>
+      <span class="score-item"><span class="dot skip"></span>Skipped: <strong id="score-skip">0</strong></span>
+      <span id="skips-pill" class="skips-pill">Skips left: <strong id="skips-left">3 / 3</strong></span>
+    </div>
+
+    <!-- Hidden-by-default notice when skips reach 0 -->
+    <div id="no-skips-notice" class="no-skips-notice hidden">No skips left this round!</div>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+      <button id="btn-skip" type="button" class="btn-action btn-skip" disabled>
+        Skip (3 left)
+      </button>
+      <button id="btn-got" type="button" class="btn-action btn-got" disabled>
+        Got It / Next
+      </button>
+    </div>
+  </div>
+
+  <!-- Time's Up Modal (Hidden by default) -->
+  <div id="timesup-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="timesup-title">
+    <div class="modal-card">
+      <div class="modal-emoji">⏰</div>
+      <h3 id="timesup-title" class="modal-title">Time's Up!</h3>
+      <p class="modal-text">Pass the phone to the next player.</p>
+      <button id="btn-next-round" type="button" class="btn-modal">Next Round</button>
+    </div>
+  </div>
+
+  <!-- Custom Reset Game Confirmation Modal (Avoids native confirm()) -->
+  <div id="reset-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div class="modal-card">
+      <div class="modal-emoji">🔄</div>
+      <h3 id="reset-title" class="modal-title">Reset Game?</h3>
+      <p class="modal-text">This will clear your saved progress, scores, and reshuffle all 350 names.</p>
+      <div class="modal-actions">
+        <button id="btn-reset-cancel" type="button" class="btn-modal secondary">Cancel</button>
+        <button id="btn-reset-confirm" type="button" class="btn-modal danger">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. SAFE BLOB-URL SERVICE WORKER REGISTRATION (Offline Support)
+      // =====================================================================
+      if ('serviceWorker' in navigator) {
+        try {
+          const swCode = `
+            const CACHE_NAME = 'party-bowl-pwa-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(
+                caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => cached))
+              );
+            });
+          `;
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).catch(function () {
+            // Blob SW registration may be blocked on some file:// or sandboxed origins
+          });
+        } catch (e) {
+          // Ignore SW registration errors gracefully
+        }
+      }
+
+      // =====================================================================
+      // 2. 350 UNIQUE GLOBALLY FAMOUS NAMES (English Spelling, Zero Duplicates)
+      // =====================================================================
+      const NAMES = [
+        // Movies & TV
+        "Anthony Hopkins", "Meryl Streep", "Robert De Niro", "Al Pacino", "Denzel Washington",
+        "Samuel L. Jackson", "Keanu Reeves", "Matt Damon", "Ben Affleck", "Nicole Kidman",
+        "Julia Roberts", "Sandra Bullock", "Natalie Portman", "Anne Hathaway", "Emma Watson",
+        "Daniel Radcliffe", "Rupert Grint", "Hugh Jackman", "Ryan Reynolds", "Chris Hemsworth",
+        "Chris Evans", "Mark Ruffalo", "Jeremy Renner", "Paul Rudd", "Benedict Cumberbatch",
+        "Tom Hiddleston", "Pedro Pascal", "Diego Luna", "Gael García Bernal", "Penélope Cruz",
+        "Javier Bardem", "Antonio Banderas", "Danny Trejo", "George Lopez", "Eva Longoria",
+        "America Ferrera", "Sofia Vergara", "Jackie Chan", "Jet Li", "Bruce Lee",
+        "Michelle Yeoh", "Ken Watanabe", "Shah Rukh Khan", "Priyanka Chopra", "Rowan Atkinson",
+        "Hugh Laurie", "Bryan Cranston", "Aaron Paul", "Bob Odenkirk", "Steve Carell",
+        "Rainn Wilson", "John Krasinski", "Jennifer Aniston", "Courteney Cox", "Lisa Kudrow",
+        "Matt LeBlanc", "Matthew Perry", "David Schwimmer", "Jim Parsons", "Kaley Cuoco",
+        "Emilia Clarke", "Kit Harington", "Peter Dinklage", "Jason Momoa", "Henry Cavill",
+        "Gal Gadot", "Ben Stiller", "Owen Wilson", "Adam Sandler", "Eddie Murphy",
+        "Chris Rock", "Dave Chappelle", "Kevin Hart", "Dwayne Johnson", "Vin Diesel",
+        "Jason Statham", "Liam Neeson", "Mel Gibson", "Russell Crowe", "Harrison Ford",
+        "Clint Eastwood", "Bruce Willis", "Sylvester Stallone", "Nicolas Cage", "John Travolta",
+        "Quentin Tarantino", "Steven Spielberg", "Martin Scorsese", "Christopher Nolan", "James Cameron",
+        "Alfred Hitchcock", "Stanley Kubrick",
+        // Fictional & Animated Characters
+        "Tim Burton", "Hayao Miyazaki", "Bugs Bunny", "Daffy Duck", "Tweety Bird",
+        "Sylvester", "Wile E. Coyote", "Road Runner", "Scooby-Doo", "Shaggy",
+        "Fred Flintstone", "SpongeBob SquarePants", "Patrick Star", "Squidward", "Mr. Krabs",
+        "Garfield", "Snoopy", "Charlie Brown", "Winnie the Pooh", "Tigger",
+        "Eeyore", "Piglet", "Mickey Mouse", "Minnie Mouse", "Donald Duck",
+        "Goofy", "Pluto", "Simba", "Mufasa", "Scar",
+        "Timon", "Pumbaa", "Aladdin", "Jasmine", "Genie",
+        "Ariel", "Ursula", "Belle", "Beast", "Cinderella",
+        "Snow White", "Sleeping Beauty", "Rapunzel", "Moana", "Maui",
+        "Elsa", "Anna", "Olaf", "Woody", "Buzz Lightyear",
+        "Jessie", "Nemo", "Dory", "Marlin", "Lightning McQueen",
+        "Mater", "Sulley", "Mike Wazowski", "Wall-E", "Remy",
+        "Mr. Incredible", "Frozone", "Shrek", "Donkey", "Fiona",
+        "Puss in Boots", "Kung Fu Panda", "Toothless", "Hiccup", "Gru",
+        "Minions", "Pikachu", "Ash Ketchum", "Charizard", "Mario",
+        "Luigi", "Bowser", "Princess Peach", "Donkey Kong", "Sonic the Hedgehog",
+        "Pac-Man", "Lara Croft", "Master Chief", "Kratos", "Link",
+        "Zelda", "Darth Vader", "Luke Skywalker", "Princess Leia", "Han Solo",
+        "Chewbacca", "Yoda", "Obi-Wan Kenobi", "R2-D2", "C-3PO",
+        "Harry Potter", "Hermione Granger", "Ron Weasley", "Dumbledore", "Voldemort",
+        "Severus Snape", "Dobby", "Gandalf", "Frodo Baggins",
+        // Iconic Heroes, Villains & Music
+        "Gollum", "Aragorn", "Legolas", "Katniss Everdeen", "Sherlock Holmes",
+        "Dr. Watson", "James Bond", "Dracula", "Frankenstein's Monster", "Tarzan",
+        "Zorro", "Robin Hood", "King Arthur", "Peter Pan", "Captain Hook",
+        "Tinker Bell", "Alice in Wonderland", "Mad Hatter", "Cheshire Cat", "Dorothy Gale",
+        "Wicked Witch of the West", "Forrest Gump", "Jack Sparrow", "Willy Wonka", "Indiana Jones",
+        "Marty McFly", "Doc Brown", "Terminator", "Rocky Balboa", "Rambo",
+        "John Wick", "Neo", "Morpheus", "Batman", "Joker",
+        "Robin", "Superman", "Wonder Woman", "Flash", "Aquaman",
+        "Spider-Man", "Captain America", "Thor", "Hulk", "Black Widow",
+        "Deadpool", "Wolverine", "Freddie Mercury", "David Bowie", "Elton John",
+        "Billy Joel", "Stevie Wonder", "Prince", "Madonna", "Whitney Houston",
+        "Mariah Carey", "Celine Dion", "Cher", "Tina Turner", "Aretha Franklin",
+        "Bob Dylan", "Bruce Springsteen", "Paul McCartney", "John Lennon", "George Harrison",
+        "Ringo Starr", "Mick Jagger", "Kurt Cobain", "Axl Rose", "Slash",
+        "Ozzy Osbourne", "James Hetfield", "Eminem", "Snoop Dogg", "Dr. Dre",
+        "Tupac Shakur", "Biggie Smalls", "Jay-Z", "Kanye West", "Kendrick Lamar",
+        // Music, Sports, Classical & Global Icons
+        "Drake", "Rihanna", "Beyoncé", "Lady Gaga", "Katy Perry",
+        "Taylor Swift", "Ariana Grande", "Billie Eilish", "Dua Lipa", "Adele",
+        "Ed Sheeran", "Justin Bieber", "Bruno Mars", "The Weeknd", "Harry Styles",
+        "Miley Cyrus", "Selena Gomez", "Shakira", "Ricky Martin", "Enrique Iglesias",
+        "Daddy Yankee", "J Balvin", "Maluma", "Karol G", "Luis Miguel",
+        "Vicente Fernández", "Selena Quintanilla", "Juan Gabriel", "Peso Pluma", "Rosalía",
+        "Andrea Bocelli", "Luciano Pavarotti", "Beethoven", "Mozart", "Bach",
+        "Chopin", "Vivaldi", "Tchaikovsky", "Hans Zimmer", "Frank Sinatra",
+        "Louis Armstrong", "Miles Davis", "Johnny Cash", "Dolly Parton", "Willie Nelson",
+        "ABBA", "Daft Punk", "Cristiano Ronaldo", "Pelé", "Diego Maradona",
+        "Neymar", "Kylian Mbappé", "Zinedine Zidane", "David Beckham", "Ronaldinho",
+        "Zlatan Ibrahimović", "Robert Lewandowski", "Manuel Neuer", "Michael Jordan", "LeBron James",
+        "Kobe Bryant", "Shaquille O'Neal", "Stephen Curry", "Serena Williams", "Roger Federer",
+        "Rafael Nadal", "Novak Djokovic", "Usain Bolt", "Michael Phelps", "Muhammad Ali",
+        "Mike Tyson", "Tiger Woods", "Lewis Hamilton", "Max Verstappen"
+      ];
+
+      // =====================================================================
+      // 3. CONSTANTS & STATE
+      // =====================================================================
+      const STORAGE_KEY = 'party_bowl_pwa_state_v1';
+      const TOTAL_TIME = 60;
+      const MAX_SKIPS_PER_ROUND = 3;
+
+      let remainingNames = [];
+      let currentName = null;
+      let timeLeft = TOTAL_TIME;
+      let timerInterval = null;
+      let isRunning = false;
+      let gotCount = 0;
+      let skipCount = 0;
+      let skipsLeft = MAX_SKIPS_PER_ROUND;
+      let audioCtx = null;
+
+      // =====================================================================
+      // 4. DOM ELEMENTS
+      // =====================================================================
+      const bowlCounterEl = document.getElementById('bowl-counter');
+      const btnResetGame = document.getElementById('btn-reset-game');
+      const timerDisplayEl = document.getElementById('timer-display');
+      const timerToggleBtn = document.getElementById('timer-toggle-btn');
+      const timerBtnIcon = document.getElementById('timer-btn-icon');
+      const timerBtnText = document.getElementById('timer-btn-text');
+      const timerResetBtn = document.getElementById('timer-reset-btn');
+      const progressFillEl = document.getElementById('progress-fill');
+
+      const cardEl = document.getElementById('card');
+      const nameDisplayEl = document.getElementById('name-display');
+      const subHintEl = document.getElementById('sub-hint');
+      const playAgainBtn = document.getElementById('play-again-btn');
+
+      const scoreGotEl = document.getElementById('score-got');
+      const scoreSkipEl = document.getElementById('score-skip');
+      const skipsPillEl = document.getElementById('skips-pill');
+      const skipsLeftEl = document.getElementById('skips-left');
+      const noSkipsNoticeEl = document.getElementById('no-skips-notice');
+
+      const btnSkip = document.getElementById('btn-skip');
+      const btnGot = document.getElementById('btn-got');
+
+      const timesupModal = document.getElementById('timesup-modal');
+      const btnNextRound = document.getElementById('btn-next-round');
+
+      const resetModal = document.getElementById('reset-modal');
+      const btnResetCancel = document.getElementById('btn-reset-cancel');
+      const btnResetConfirm = document.getElementById('btn-reset-confirm');
+
+      // =====================================================================
+      // 5. PERSISTENCE (localStorage)
+      // =====================================================================
+      function saveState() {
+        try {
+          const state = {
+            remainingNames: remainingNames,
+            currentName: currentName,
+            gotCount: gotCount,
+            skipCount: skipCount,
+            skipsLeft: skipsLeft,
+            timeLeft: timeLeft
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.remainingNames)) return null;
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function clearSavedState() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          // Ignore errors
+        }
+      }
+
+      // =====================================================================
+      // 6. HELPERS (Fisher-Yates Shuffle & Web Audio API)
+      // =====================================================================
+      function shuffle(array) {
+        const arr = array.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      function unlockAudio() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      function playTone(freq, delay, duration, type, volume) {
+        if (!audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now + delay);
+          gain.gain.setValueAtTime(0.001, now + delay);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.25, now + delay + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + duration + 0.02);
+        } catch (e) {
+          // Ignore playback errors
+        }
+      }
+
+      function playSound(kind) {
+        unlockAudio();
+        if (!audioCtx) return;
+        if (kind === 'got') {
+          playTone(523.25, 0, 0.08, 'triangle', 0.18);
+          playTone(659.25, 0.07, 0.11, 'triangle', 0.2);
+        } else if (kind === 'skip') {
+          playTone(220, 0, 0.12, 'sine', 0.18);
+        } else if (kind === 'tick') {
+          playTone(440, 0, 0.045, 'sine', 0.1);
+        } else if (kind === 'alarm') {
+          playTone(880, 0.0, 0.16, 'square', 0.26);
+          playTone(880, 0.22, 0.16, 'square', 0.26);
+          playTone(880, 0.44, 0.16, 'square', 0.26);
+          playTone(1046.5, 0.68, 0.42, 'square', 0.3);
+        }
+      }
+
+      // =====================================================================
+      // 7. UI UPDATES
+      // =====================================================================
+      function updateUI() {
+        bowlCounterEl.textContent = remainingNames.length + ' / ' + NAMES.length + ' left';
+        scoreGotEl.textContent = String(gotCount);
+        scoreSkipEl.textContent = String(skipCount);
+        skipsLeftEl.textContent = skipsLeft + ' / ' + MAX_SKIPS_PER_ROUND;
+
+        if (skipsLeft === 0) {
+          skipsPillEl.classList.add('empty');
+          noSkipsNoticeEl.classList.remove('hidden');
+          btnSkip.textContent = '0 skips left';
+        } else {
+          skipsPillEl.classList.remove('empty');
+          noSkipsNoticeEl.classList.add('hidden');
+          btnSkip.textContent = 'Skip (' + skipsLeft + ' left)';
+        }
+
+        const canPlay = isRunning && currentName !== null;
+        btnGot.disabled = !canPlay;
+        btnSkip.disabled = !canPlay || skipsLeft === 0;
+
+        if (canPlay) {
+          cardEl.classList.add('interactive');
+        } else {
+          cardEl.classList.remove('interactive');
+        }
+      }
+
+      function updateTimerUI() {
+        timerDisplayEl.textContent = String(timeLeft);
+        const pct = Math.max(0, (timeLeft / TOTAL_TIME) * 100);
+        progressFillEl.style.width = pct + '%';
+
+        timerDisplayEl.classList.remove('warning', 'urgent');
+        if (timeLeft <= 10) {
+          timerDisplayEl.classList.add('urgent');
+        } else if (timeLeft <= 20) {
+          timerDisplayEl.classList.add('warning');
+        }
+      }
+
+      function triggerPop() {
+        nameDisplayEl.classList.remove('pop');
+        void nameDisplayEl.offsetWidth;
+        nameDisplayEl.classList.add('pop');
+      }
+
+      // =====================================================================
+      // 8. GAME LOGIC
+      // =====================================================================
+      function initFreshGame() {
+        clearSavedState();
+        remainingNames = shuffle(NAMES);
+        currentName = null;
+        gotCount = 0;
+        skipCount = 0;
+        skipsLeft = MAX_SKIPS_PER_ROUND;
+        timeLeft = TOTAL_TIME;
+        isRunning = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+
+        timerBtnIcon.textContent = '▶';
+        timerBtnText.textContent = 'Start';
+        timerToggleBtn.classList.remove('running');
+
+        nameDisplayEl.textContent = 'Press Start to draw your first name';
+        nameDisplayEl.className = 'name-display';
+        subHintEl.textContent = 'Press Start above to begin the 60s timer';
+        subHintEl.classList.remove('hidden');
+        playAgainBtn.classList.add('hidden');
+        timesupModal.classList.add('hidden');
+        resetModal.classList.add('hidden');
+
+        saveState();
+        updateTimerUI();
+        updateUI();
+      }
+
+      function restoreOrInitGame() {
+        const saved = loadState();
+        if (!saved) {
+          initFreshGame();
+          return;
+        }
+
+        remainingNames = saved.remainingNames;
+        currentName = saved.currentName || null;
+        gotCount = typeof saved.gotCount === 'number' ? saved.gotCount : 0;
+        skipCount = typeof saved.skipCount === 'number' ? saved.skipCount : 0;
+        skipsLeft = typeof saved.skipsLeft === 'number' ? saved.skipsLeft : MAX_SKIPS_PER_ROUND;
+        timeLeft = typeof saved.timeLeft === 'number' ? saved.timeLeft : TOTAL_TIME;
+        isRunning = false;
+
+        if (remainingNames.length === 0 && currentName === null) {
+          nameDisplayEl.textContent = 'Bowl Empty!';
+          nameDisplayEl.className = 'name-display celebrity';
+          subHintEl.textContent = 'All ' + NAMES.length + ' names have been drawn.';
+          subHintEl.classList.remove('hidden');
+          playAgainBtn.classList.remove('hidden');
+          timerBtnText.textContent = 'Start';
+        } else if (currentName !== null && timeLeft > 0 && timeLeft < TOTAL_TIME) {
+          // Restored mid-round: keep name hidden until Resume is pressed
+          timerBtnIcon.textContent = '▶';
+          timerBtnText.textContent = 'Resume';
+          nameDisplayEl.textContent = 'Paused — Press Resume to continue';
+          nameDisplayEl.className = 'name-display';
+          subHintEl.textContent = 'Saved progress restored';
+          subHintEl.classList.remove('hidden');
+        } else {
+          timerBtnIcon.textContent = '▶';
+          timerBtnText.textContent = 'Start';
+          nameDisplayEl.textContent = 'Press Start to draw your first name';
+          nameDisplayEl.className = 'name-display';
+          subHintEl.textContent = 'Press Start above to begin the 60s timer';
+          subHintEl.classList.remove('hidden');
+        }
+
+        updateTimerUI();
+        updateUI();
+      }
+
+      function drawNextName(action) {
+        if (!isRunning) return;
+
+        if (action === 'got' && currentName !== null) {
+          gotCount++;
+          playSound('got');
+        } else if (action === 'skip' && currentName !== null) {
+          if (skipsLeft <= 0) return;
+          skipsLeft--;
+          skipCount++;
+          playSound('skip');
+        }
+
+        if (remainingNames.length === 0) {
+          currentName = null;
+          pauseTimer(false);
+          nameDisplayEl.textContent = 'Bowl Empty!';
+          nameDisplayEl.className = 'name-display celebrity';
+          subHintEl.textContent = 'All ' + NAMES.length + ' names have been drawn.';
+          subHintEl.classList.remove('hidden');
+          playAgainBtn.classList.remove('hidden');
+          saveState();
+          updateUI();
+          return;
+        }
+
+        currentName = remainingNames.pop();
+        nameDisplayEl.textContent = currentName;
+        nameDisplayEl.className = 'name-display celebrity';
+        subHintEl.textContent = '';
+        subHintEl.classList.add('hidden');
+        playAgainBtn.classList.add('hidden');
+        triggerPop();
+        saveState();
+        updateUI();
+      }
+
+      function startTimer() {
+        unlockAudio();
+        if (remainingNames.length === 0 && currentName === null) {
+          initFreshGame();
+        }
+        if (timeLeft <= 0) {
+          timeLeft = TOTAL_TIME;
+          skipsLeft = MAX_SKIPS_PER_ROUND;
+        }
+
+        isRunning = true;
+        timerBtnIcon.textContent = '⏸';
+        timerBtnText.textContent = 'Pause';
+        timerToggleBtn.classList.add('running');
+        timesupModal.classList.add('hidden');
+
+        if (currentName === null) {
+          drawNextName('start');
+        } else {
+          nameDisplayEl.textContent = currentName;
+          nameDisplayEl.className = 'name-display celebrity';
+          subHintEl.textContent = '';
+          subHintEl.classList.add('hidden');
+          triggerPop();
+          saveState();
+          updateUI();
+        }
+
+        updateTimerUI();
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(function () {
+          timeLeft--;
+          saveState();
+          updateTimerUI();
+
+          if (timeLeft > 0 && timeLeft <= 5) {
+            playSound('tick');
+          }
+
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            isRunning = false;
+            timerBtnIcon.textContent = '▶';
+            timerBtnText.textContent = 'Start';
+            timerToggleBtn.classList.remove('running');
+
+            playSound('alarm');
+            if (navigator.vibrate) {
+              navigator.vibrate([300, 100, 300, 100, 400]);
+            }
+
+            saveState();
+            updateUI();
+            timesupModal.classList.remove('hidden');
+          }
+        }, 1000);
+      }
+
+      function pauseTimer(showPausedScreen) {
+        isRunning = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerBtnIcon.textContent = '▶';
+        timerBtnText.textContent = (timeLeft > 0 && timeLeft < TOTAL_TIME && currentName !== null) ? 'Resume' : 'Start';
+        timerToggleBtn.classList.remove('running');
+
+        if (showPausedScreen && currentName !== null) {
+          nameDisplayEl.textContent = 'Paused — Press Resume to continue';
+          nameDisplayEl.className = 'name-display';
+          subHintEl.textContent = 'The current name is hidden while paused';
+          subHintEl.classList.remove('hidden');
+        }
+        saveState();
+        updateUI();
+      }
+
+      function resetRound() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isRunning = false;
+        timeLeft = TOTAL_TIME;
+        currentName = null;
+        skipsLeft = MAX_SKIPS_PER_ROUND;
+
+        timerBtnIcon.textContent = '▶';
+        timerBtnText.textContent = 'Start';
+        timerToggleBtn.classList.remove('running');
+
+        nameDisplayEl.textContent = 'Press Start to draw your first name';
+        nameDisplayEl.className = 'name-display';
+        subHintEl.textContent = 'Press Start above to begin the 60s timer';
+        subHintEl.classList.remove('hidden');
+        playAgainBtn.classList.add('hidden');
+        timesupModal.classList.add('hidden');
+
+        saveState();
+        updateTimerUI();
+        updateUI();
+      }
+
+      // =====================================================================
+      // 9. EVENT LISTENERS
+      // =====================================================================
+      timerToggleBtn.addEventListener('click', function () {
+        if (isRunning) {
+          pauseTimer(true);
+        } else {
+          startTimer();
+        }
+      });
+
+      timerResetBtn.addEventListener('click', resetRound);
+
+      cardEl.addEventListener('click', function (e) {
+        if (e.target === playAgainBtn) return;
+        if (isRunning && currentName !== null) {
+          drawNextName('got');
+        }
+      });
+
+      btnGot.addEventListener('click', function () {
+        if (isRunning && currentName !== null) {
+          drawNextName('got');
+        }
+      });
+
+      btnSkip.addEventListener('click', function () {
+        if (isRunning && currentName !== null && skipsLeft > 0) {
+          drawNextName('skip');
+        }
+      });
+
+      btnNextRound.addEventListener('click', resetRound);
+      playAgainBtn.addEventListener('click', initFreshGame);
+
+      btnResetGame.addEventListener('click', function () {
+        resetModal.classList.remove('hidden');
+      });
+      btnResetCancel.addEventListener('click', function () {
+        resetModal.classList.add('hidden');
+      });
+      btnResetConfirm.addEventListener('click', initFreshGame);
+
+      // Keyboard shortcuts (locked unless timer is actively running)
+      document.addEventListener('keydown', function (e) {
+        if (!isRunning || currentName === null) return;
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          drawNextName('got');
+        } else if (e.key === 's' || e.key === 'S') {
+          if (skipsLeft > 0) {
+            e.preventDefault();
+            drawNextName('skip');
+          }
+        }
+      });
+
+      // Initialize from saved state or start fresh
+      restoreOrInitGame();
+    })();
+  </script>
+</body>
+</html>
