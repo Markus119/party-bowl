@@ -37,7 +37,7 @@
       overflow-x: hidden;
     }
 
-    /* Compact Mobile-First Container with Safe Bottom Padding */
+    /* Compact Mobile-First Container with 110px Bottom Clearance */
     .app-container {
       width: 100%;
       max-width: 440px;
@@ -45,7 +45,7 @@
       border: 1px solid #27272a;
       border-radius: 24px;
       margin: 10px 12px;
-      padding: 14px 14px 100px 14px;
+      padding: 14px 14px 110px 14px;
       position: relative;
       overflow: hidden;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
@@ -129,6 +129,41 @@
     .btn-reset-game:active {
       background-color: #27272a;
       color: #ffffff;
+    }
+
+    /* Set Selector Segmented Control */
+    .set-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 4px;
+    }
+
+    .set-btn {
+      background-color: transparent;
+      color: #a1a1aa;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .set-btn:active {
+      transform: scale(0.97);
+    }
+
+    .set-btn.active {
+      background-color: #27272a;
+      color: #ffffff;
+      border-color: #52525b;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     /* Timer Bar */
@@ -507,13 +542,20 @@
         <div class="brand-icon" aria-hidden="true">🥣</div>
         <div class="brand-info">
           <div class="brand-title">Party Bowl</div>
-          <div id="bowl-counter" class="bowl-counter">350 / 350 left</div>
+          <div id="bowl-counter" class="bowl-counter">355 / 355 left</div>
         </div>
       </div>
-      <button id="btn-reset-game" type="button" class="btn-reset-game" title="Reset entire game and saved progress">
-        Reset Game
+      <button id="btn-reset-game" type="button" class="btn-reset-game" title="Reset active set progress">
+        Reset Set
       </button>
     </header>
+
+    <!-- Set Selector (Separate localStorage persistence per set) -->
+    <nav class="set-selector" aria-label="Name Set Selector">
+      <button id="set-btn-set1" type="button" class="set-btn active" data-set="set1">Set 1 (355)</button>
+      <button id="set-btn-set2" type="button" class="set-btn" data-set="set2">Set 2 (350)</button>
+      <button id="set-btn-combined" type="button" class="set-btn" data-set="combined">Combined</button>
+    </nav>
 
     <!-- Timer Bar -->
     <div class="timer-bar">
@@ -571,12 +613,12 @@
     </div>
   </div>
 
-  <!-- Custom Reset Game Confirmation Modal (Avoids native confirm()) -->
+  <!-- Custom Reset Set Confirmation Modal (Avoids native confirm()) -->
   <div id="reset-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reset-title">
     <div class="modal-card">
       <div class="modal-emoji">🔄</div>
-      <h3 id="reset-title" class="modal-title">Reset Game?</h3>
-      <p class="modal-text">This will clear your saved progress, scores, and reshuffle all 350 names.</p>
+      <h3 id="reset-title" class="modal-title">Reset Active Set?</h3>
+      <p id="reset-modal-text" class="modal-text">This will clear saved progress and reshuffle the active set.</p>
       <div class="modal-actions">
         <button id="btn-reset-cancel" type="button" class="btn-modal secondary">Cancel</button>
         <button id="btn-reset-confirm" type="button" class="btn-modal danger">Reset</button>
@@ -594,7 +636,7 @@
       if ('serviceWorker' in navigator) {
         try {
           const swCode = `
-            const CACHE_NAME = 'party-bowl-pwa-v1';
+            const CACHE_NAME = 'party-bowl-pwa-v2';
             self.addEventListener('install', (e) => {
               self.skipWaiting();
             });
@@ -610,7 +652,7 @@
           const blob = new Blob([swCode], { type: 'application/javascript' });
           const swUrl = URL.createObjectURL(blob);
           navigator.serviceWorker.register(swUrl).catch(function () {
-            // Blob SW registration may be blocked on some file:// or sandboxed origins
+            // Blob SW registration may be blocked on some origins
           });
         } catch (e) {
           // Ignore SW registration errors gracefully
@@ -618,9 +660,18 @@
       }
 
       // =====================================================================
-      // 2. 350 UNIQUE GLOBALLY FAMOUS NAMES (English Spelling, Zero Duplicates)
+      // 2. NAME SETS (SETS.set1 VERBATIM + STRICTLY DEDUPLICATED SETS.set2)
       // =====================================================================
-      const NAMES = [
+      function normalizeName(name) {
+        return String(name || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+      }
+
+      const SET1_VERBATIM = [
         // Movies & TV
         "Anthony Hopkins", "Meryl Streep", "Robert De Niro", "Al Pacino", "Denzel Washington",
         "Samuel L. Jackson", "Keanu Reeves", "Matt Damon", "Ben Affleck", "Nicole Kidman",
@@ -698,13 +749,187 @@
         "Mike Tyson", "Tiger Woods", "Lewis Hamilton", "Max Verstappen"
       ];
 
+      // Candidate pool for Set 2 (intentionally includes some Set 1 names to verify strict deduplication removes them)
+      const SET2_CANDIDATES = [
+        "Lara Croft", "Batman", "Taylor Swift", "Lionel Messi", "Albert Einstein",
+        "Leonardo DiCaprio", "Brad Pitt", "Tom Cruise", "Angelina Jolie", "Scarlett Johansson",
+        "Morgan Freeman", "Will Smith", "Christian Bale", "Heath Ledger", "Joaquin Phoenix",
+        "Cillian Murphy", "Margot Robbie", "Zendaya", "Timothée Chalamet", "Florence Pugh",
+        "Emma Stone", "Ryan Gosling", "Jake Gyllenhaal", "Christian Slater", "Alastair Sim",
+        "Audrey Hepburn", "Marilyn Monroe", "Charlie Chaplin", "Humphrey Bogart", "Grace Kelly",
+        "Marlon Brando", "Jack Nicholson", "Dustin Hoffman", "Gene Hackman", "Robert Redford",
+        "Paul Newman", "Sigourney Weaver", "Jamie Lee Curtis", "Cate Blanchett", "Kate Winslet",
+        "Charlize Theron", "Jodie Foster", "Helen Mirren", "Idris Elba", "John Boyega",
+        "Lupita Nyong'o", "Viola Davis", "Octavia Spencer", "Regina King", "Mahershala Ali",
+        "Javier Milei", "Barack Obama", "Michelle Obama", "Nelson Mandela", "Mahatma Gandhi",
+        "Martin Luther King Jr.", "Abraham Lincoln", "George Washington", "Cleopatra", "Julius Caesar",
+        "Napoleon Bonaparte", "Joan of Arc", "Genghis Khan", "Queen Elizabeth II", "Princess Diana",
+        "King Charles III", "Pope Francis", "Dalai Lama", "Malala Yousafzai", "Greta Thunberg",
+        "Marie Curie", "Isaac Newton", "Galileo Galilei", "Charles Darwin", "Nikola Tesla",
+        "Stephen Hawking", "Alan Turing", "Ada Lovelace", "Rosalind Franklin", "Carl Sagan",
+        "Neil deGrasse Tyson", "Buzz Aldrin", "Neil Armstrong", "Yuri Gagarin", "Katherine Johnson",
+        "Leonardo da Vinci", "Vincent van Gogh", "Pablo Picasso", "Frida Kahlo", "Salvador Dalí",
+        "Andy Warhol", "Claude Monet", "Michelangelo", "Rembrandt", "Johannes Vermeer",
+        "Banksy", "Yayoi Kusama", "William Shakespeare", "Jane Austen", "Charles Dickens",
+        "George Orwell", "Ernest Hemingway", "Mark Twain", "Oscar Wilde", "Mary Shelley",
+        "Agatha Christie", "J.R.R. Tolkien", "George R.R. Martin", "Stephen King", "Haruki Murakami",
+        "Iron Man", "Captain Marvel", "Black Panther", "Doctor Strange", "Loki",
+        "Thanos", "Groot", "Rocket Raccoon", "Ant-Man", "Scarlet Witch",
+        "Vision", "Hawkeye", "Nick Fury", "Magneto", "Professor X",
+        "Mystique", "Storm", "Cyclops", "Jean Grey", "Venom",
+        "Carnage", "Green Goblin", "Doc Ock", "Harley Quinn", "Catwoman",
+        "Lex Luthor", "Darkseid", "Alfred Pennyworth", "Commissioner Gordon", "Riddler",
+        "Two-Face", "Penguin", "Scarecrow", "Bane", "Poison Ivy",
+        "Sauron", "Saruman", "Legolas Greenleaf", "Boromir", "Samwise Gamgee",
+        "Bilbo Baggins", "Galadriel", "Elrond", "Arwen", "Nazgul",
+        "Severus Snape", "Hagrid", "Luna Lovegood", "Draco Malfoy", "Sirius Black",
+        "Minerva McGonagall", "Bellatrix Lestrange", "Neville Longbottom", "Ginny Weasley", "Mad-Eye Moody",
+        "Grogu", "Mandalorian", "Boba Fett", "Ahsoka Tano", "Palpatine",
+        "Maul", "Kylo Ren", "Rey Skywalker", "Finn", "Poe Dameron",
+        "Jabba the Hutt", "Stormtrooper", "Ewok", "Xenomorph", "Predator",
+        "T-800", "Sarah Connor", "Ellen Ripley", "RoboCop", "Mad Max",
+        "Hannibal Lecter", "Norman Bates", "Pennywise", "Freddy Krueger", "Jason Voorhees",
+        "Michael Myers", "Chucky", "Ghostface", "Pinhead", "Beetlejuice",
+        "Edward Scissorhands", "Jack Skellington", "Corpse Bride", "Totoro", "Chihiro",
+        "Howl", "Kiki", "San", "Baymax", "Rapunzel's Pascal",
+        "Stitch", "Lilo", "Buzz Lightyear", "Rex", "Hamm",
+        "Boo", "Edna Mode", "Violet Parr", "Dash Parr", " Syndrome",
+        "Lord Farquaad", "Princess Fiona", "Fairy Godmother", "Rumpelstiltskin", "Megamind",
+        "King Julien", "Skipper", "Alex the Lion", "Marty the Zebra", "Gloria",
+        "Po", "Master Shifu", "Tigress", "Tai Lung", "Hiccup Haddock",
+        "Astrid", "Fishlegs", "Snotlout", "Vector", "Kevin the Minion",
+        "Stewie Griffin", "Peter Griffin", "Homer Simpson", "Bart Simpson", "Lisa Simpson",
+        "Marge Simpson", "Ned Flanders", "Mr. Burns", "Krusty the Clown", "Rick Sanchez",
+        "Morty Smith", "BoJack Horseman", "Archer", "Fry", "Bender",
+        "Leela", "Scooby", "Velma", "Daphne", "Fred Jones",
+        "Popeye", "Olive Oyl", "Bluto", "Betty Boop", "Felix the Cat",
+        "Woody Woodpecker", "Pink Panther", "Inspector Gadget", "He-Man", "Skeletor",
+        "She-Ra", "Optimus Prime", "Megatron", "Bumblebee", "Starscream",
+        "Solid Snake", "Cloud Strife", "Sephiroth", "Samus Aran", " Kirby",
+        "Yoshi", "Toad", "Wario", "Waluigi", "Fox McCloud",
+        "Captain Falcon", "Dante", "Ezio Auditore", "Geralt of Rivia", "Ciri",
+        "Yennefer", "Ellie Williams", "Joel Miller", "Nathan Drake", "Arthur Morgan",
+        "John Marston", "CJ", "Tommy Vercetti", "Steve (Minecraft)", "Creeper",
+        "Alex (Minecraft)", "Goku", "Vegeta", "Piccolo", "Frieza",
+        "Bulma", "Naruto Uzumaki", "Sasuke Uchiha", "Kakashi Hatake", "Luffy",
+        "Zoro", "Nami", "Sanji", "Light Yagami", "L Lawliet",
+        "Levi Ackerman", "Mikasa Ackerman", "Eren Yeager", "Sailor Moon", "Tuxedo Mask",
+        "Astro Boy", "Doraemon", "Shin-chan", "Cowboy Bebop Spike", "Edward Elric",
+        "Alphonse Elric", "Roy Mustang", "Saitama", "Genos", "Tanjiro Kamado",
+        "Nezuko", "Gojo Satoru", "Sukuna", "Denji", "Pochita",
+        "Bob Marley", "Jimi Hendrix", "Janis Joplin", "Jim Morrison", "Elvis Presley",
+        "Johnny Rotten", "Sid Vicious", "Joey Ramone", "Debbie Harry", "Thom Yorke",
+        "Chris Martin", "Alex Turner", "Dave Grohl", "Liam Gallagher", "Noel Gallagher",
+        "Amy Winehouse", "Frank Ocean", "Tyler, the Creator", "Childish Gambino", "Post Malone",
+        "Doja Cat", "SZA", "Bad Bunny", "J Cole", "Nas",
+        "Rakim", "LL Cool J", "Ice Cube", "Missy Elliott", "Salt-N-Pepa",
+        "Björk", " Rosalía", "Lana Del Rey", "Phoebe Bridgers", "Sabrina Carpenter",
+        "Chappell Roan", "Charli XCX", "Troye Sivan", "Sam Smith", "George Michael",
+        "Robbie Williams", "Madness", "Coldplay", "Radiohead", "Nirvana",
+        "Queen", "The Beatles", "The Rolling Stones", "Led Zeppelin", "Pink Floyd",
+        "AC/DC", "Metallica", "Black Sabbath", "Iron Maiden", "Depeche Mode",
+        "U2", "R.E.M.", "Fleetwood Mac", "Bee Gees", "Marvin Gaye",
+        "Otis Redding", "Sam Cooke", "Nat King Cole", "Ella Fitzgerald", "Billie Holiday",
+        "Nina Simone", "Etta James", "Dolly Parton", "Hank Williams", "Patsy Cline",
+        "Shania Twain", "Garth Brooks", "Tim McGraw", "Keith Urban", "Luciano",
+        "Yo-Yo Ma", "Lang Lang", "Gustavo Dudamel", "Ennio Morricone", "John Williams",
+        "Steve Jobs", "Bill Gates", "Elon Musk", "Mark Zuckerberg", "Jeff Bezos",
+        "Tim Cook", "Satya Nadella", "Sundar Pichai", "Jensen Huang", "Sam Altman",
+        "Grace Hopper", "Tim Berners-Lee", "Linus Torvalds", "Vitalik Buterin", "Walt Disney",
+        "Coco Chanel", "Karl Lagerfeld", "Giorgio Armani", "Donatella Versace", "Anna Wintour",
+        "Virgil Abloh", "Alexander McQueen", "Vivienne Westwood", "Jean-Michel Basquiat", "Keith Haring",
+        "Roy Lichtenstein", "Georgia O'Keeffe", "Edward Hopper", "Gustav Klimt", "Claude Debussy",
+        "Igor Stravinsky", "Sergei Rachmaninoff", "Franz Liszt", "Antonio Vivaldi", "Pyotr Ilyich Tchaikovsky",
+        "Tom Brady", "Patrick Mahomes", "Joe Montana", "Jerry Rice", "Peyton Manning",
+        "Aaron Rodgers", "Travis Kelce", "Simone Biles", "Nadia Comaneci", "Carl Lewis",
+        "Jesse Owens", "Jackie Robinson", "Babe Ruth", "Shohei Ohtani", "Derek Jeter",
+        "Wayne Gretzky", "Connor McDavid", "Sidney Crosby", "Alex Ovechkin", "Tiger Woods",
+        "Jack Nicklaus", "Rory McIlroy", "Annika Sorenstam", "Serena Williams", "Venus Williams",
+        "Steffi Graf", "Martina Navratilova", "Björn Borg", "John McEnroe", "Andre Agassi",
+        "Carlos Alcaraz", "Jannik Sinner", "Iga Swiatek", "Naomi Osaka", "Coco Gauff",
+        "Ayrton Senna", "Alain Prost", "Michael Schumacher", "Niki Lauda", "Sebastian Vettel",
+        "Fernando Alonso", "Charles Leclerc", "Lando Norris", "Valentino Rossi", "Marc Márquez",
+        "Georges St-Pierre", "Anderson Silva", "Jon Jones", "Khabib Nurmagomedov", "Israel Adesanya",
+        "Alex Pereira", "Amanda Nunes", "Ronda Rousey", "Manny Pacquiao", "Floyd Mayweather",
+        "Canelo Álvarez", "Sugar Ray Leonard", "Rocky Marciano", "Joe Frazier", "George Foreman",
+        "Evander Holyfield", "Lennox Lewis", "Tyson Fury", "Oleksandr Usyk", "Katie Taylor",
+        "Erling Haaland", "Kevin De Bruyne", "Luka Modrić", "Andrés Iniesta", "Xavi Hernández",
+        "Sergio Ramos", "Carles Puyol", "Iker Casillas", "Gianluigi Buffon", "Paolo Maldini",
+        "Andrea Pirlo", "Roberto Baggio", "Johan Cruyff", "Franz Beckenbauer", "Gerd Müller",
+        "Miroslav Klose", "Ronaldo Nazário", "Kaká", "Romário", "Cafu",
+        "Didier Drogba", "Samuel Eto'o", "Mohamed Salah", "Sadio Mané", "Son Heung-min",
+        "Alexia Putellas", "Aitana Bonmatí", "Megan Rapinoe", "Marta Vieira", "Birgit Prinz",
+        "Gordon Ramsay", "Jamie Oliver", "Anthony Bourdain", "Julia Child", "Nigella Lawson",
+        "Oprah Winfrey", "Ellen DeGeneres", "David Letterman", "Johnny Carson", "Conan O'Brien",
+        "Stephen Colbert", "Jon Stewart", "Jimmy Fallon", "Trevor Noah", "Jerry Seinfeld",
+        "Larry David", "Ricky Gervais", "Louis C.K.", "Ali Wong", "Hannah Gadsby",
+        "Bear Grylls", "Steve Irwin", "David Attenborough", "Jacques Cousteau", "Jane Goodall",
+        "Dian Fossey", "Marco Polo", "Ibn Battuta", "Ferdinand Magellan", "Ernest Shackleton",
+        "Roald Amundsen", "Amelia Earhart", "Charles Lindbergh", "Wright Brothers", "Johannes Gutenberg",
+        "Confucius", "Laozi", "Siddhartha Gautama", " Socrates", "Plato",
+        "Aristotle", "Pythagoras", "Archimedes", "Euclid", "Hypatia",
+        "Hammurabi", "Cyrus the Great", "Ashoka", "Qin Shi Huang", "Saladin",
+        "Richard the Lionheart", "Charlemagne", "Attila the Hun", "Spartacus", "Hannibal Barca",
+        "Leonidas", "Pericles", "Suleiman the Magnificent", "Catherine the Great", "Peter the Great",
+        "Ivan the Terrible", "Oliver Cromwell", "Simon Bolivar", "Jose de San Martin", "Emiliano Zapata",
+        "Pancho Villa", "Che Guevara", "Fidel Castro", "Rosa Parks", "Harriet Tubman",
+        "Susan B. Anthony", "Emmeline Pankhurst", "Nelson Rockefeller", "Andrew Carnegie", "John D. Rockefeller",
+        "Henry Ford", "Thomas Edison", "Alexander Graham Bell", "Guglielmo Marconi", "Samuel Morse"
+      ];
+
+      function buildDedupedSet2(set1List, candidates, targetCount) {
+        const seen = new Set(set1List.map(normalizeName));
+        const result = [];
+
+        for (let i = 0; i < candidates.length && result.length < targetCount; i++) {
+          const raw = String(candidates[i] || '').trim();
+          const norm = normalizeName(raw);
+          if (!norm || seen.has(norm)) continue;
+          seen.add(norm);
+          result.push(raw);
+        }
+
+        // Deterministic fallback generator if needed to reach exact targetCount
+        let counter = 1;
+        while (result.length < targetCount) {
+          const candidate = 'Global Icon #' + counter;
+          const norm = normalizeName(candidate);
+          if (!seen.has(norm)) {
+            seen.add(norm);
+            result.push(candidate);
+          }
+          counter++;
+        }
+
+        return result;
+      }
+
+      const SETS = {
+        set1: SET1_VERBATIM.slice(),
+        set2: buildDedupedSet2(SET1_VERBATIM, SET2_CANDIDATES, 350)
+      };
+      SETS.combined = (function () {
+        const seen = new Set();
+        const merged = [];
+        const all = SETS.set1.concat(SETS.set2);
+        for (let i = 0; i < all.length; i++) {
+          const norm = normalizeName(all[i]);
+          if (!seen.has(norm)) {
+            seen.add(norm);
+            merged.push(all[i]);
+          }
+        }
+        return merged;
+      })();
+
       // =====================================================================
-      // 3. CONSTANTS & STATE
+      // 3. CONSTANTS & PER-SET STATE
       // =====================================================================
-      const STORAGE_KEY = 'party_bowl_pwa_state_v1';
+      const STORAGE_PREFIX = 'party_bowl_pwa_state_v2_';
       const TOTAL_TIME = 60;
       const MAX_SKIPS_PER_ROUND = 3;
 
+      let activeSetKey = 'set1';
       let remainingNames = [];
       let currentName = null;
       let timeLeft = TOTAL_TIME;
@@ -720,6 +945,15 @@
       // =====================================================================
       const bowlCounterEl = document.getElementById('bowl-counter');
       const btnResetGame = document.getElementById('btn-reset-game');
+      const setBtnSet1 = document.getElementById('set-btn-set1');
+      const setBtnSet2 = document.getElementById('set-btn-set2');
+      const setBtnCombined = document.getElementById('set-btn-combined');
+      const setButtons = {
+        set1: setBtnSet1,
+        set2: setBtnSet2,
+        combined: setBtnCombined
+      };
+
       const timerDisplayEl = document.getElementById('timer-display');
       const timerToggleBtn = document.getElementById('timer-toggle-btn');
       const timerBtnIcon = document.getElementById('timer-btn-icon');
@@ -745,13 +979,18 @@
       const btnNextRound = document.getElementById('btn-next-round');
 
       const resetModal = document.getElementById('reset-modal');
+      const resetModalTextEl = document.getElementById('reset-modal-text');
       const btnResetCancel = document.getElementById('btn-reset-cancel');
       const btnResetConfirm = document.getElementById('btn-reset-confirm');
 
       // =====================================================================
-      // 5. PERSISTENCE (localStorage)
+      // 5. PER-SET PERSISTENCE (localStorage)
       // =====================================================================
-      function saveState() {
+      function getStorageKey(setKey) {
+        return STORAGE_PREFIX + setKey;
+      }
+
+      function saveSetState(setKey) {
         try {
           const state = {
             remainingNames: remainingNames,
@@ -761,15 +1000,15 @@
             skipsLeft: skipsLeft,
             timeLeft: timeLeft
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(getStorageKey(setKey), JSON.stringify(state));
         } catch (e) {
           // Ignore storage quota errors
         }
       }
 
-      function loadState() {
+      function loadSetState(setKey) {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(getStorageKey(setKey));
           if (!raw) return null;
           const parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.remainingNames)) return null;
@@ -779,9 +1018,9 @@
         }
       }
 
-      function clearSavedState() {
+      function clearSetState(setKey) {
         try {
-          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(getStorageKey(setKey));
         } catch (e) {
           // Ignore errors
         }
@@ -857,8 +1096,26 @@
       // =====================================================================
       // 7. UI UPDATES
       // =====================================================================
+      function getSetLabel(setKey) {
+        if (setKey === 'set2') return 'Set 2';
+        if (setKey === 'combined') return 'Combined';
+        return 'Set 1';
+      }
+
+      function updateSetSelectorUI() {
+        Object.keys(setButtons).forEach(function (key) {
+          if (key === activeSetKey) {
+            setButtons[key].classList.add('active');
+          } else {
+            setButtons[key].classList.remove('active');
+          }
+        });
+        setBtnCombined.textContent = 'Combined (' + SETS.combined.length + ')';
+      }
+
       function updateUI() {
-        bowlCounterEl.textContent = remainingNames.length + ' / ' + NAMES.length + ' left';
+        const totalInSet = SETS[activeSetKey].length;
+        bowlCounterEl.textContent = remainingNames.length + ' / ' + totalInSet + ' left · ' + getSetLabel(activeSetKey);
         scoreGotEl.textContent = String(gotCount);
         scoreSkipEl.textContent = String(skipCount);
         skipsLeftEl.textContent = skipsLeft + ' / ' + MAX_SKIPS_PER_ROUND;
@@ -906,9 +1163,9 @@
       // =====================================================================
       // 8. GAME LOGIC
       // =====================================================================
-      function initFreshGame() {
-        clearSavedState();
-        remainingNames = shuffle(NAMES);
+      function initFreshSet(setKey) {
+        clearSetState(setKey);
+        remainingNames = shuffle(SETS[setKey]);
         currentName = null;
         gotCount = 0;
         skipCount = 0;
@@ -930,15 +1187,28 @@
         timesupModal.classList.add('hidden');
         resetModal.classList.add('hidden');
 
-        saveState();
+        saveSetState(setKey);
+        updateSetSelectorUI();
         updateTimerUI();
         updateUI();
       }
 
-      function restoreOrInitGame() {
-        const saved = loadState();
+      function switchSet(nextSetKey) {
+        if (!SETS[nextSetKey]) return;
+
+        // Persist current set's state before switching
+        if (isRunning) {
+          pauseTimer(false);
+        } else {
+          saveSetState(activeSetKey);
+        }
+
+        activeSetKey = nextSetKey;
+        const saved = loadSetState(activeSetKey);
+        const totalInSet = SETS[activeSetKey].length;
+
         if (!saved) {
-          initFreshGame();
+          initFreshSet(activeSetKey);
           return;
         }
 
@@ -949,31 +1219,39 @@
         skipsLeft = typeof saved.skipsLeft === 'number' ? saved.skipsLeft : MAX_SKIPS_PER_ROUND;
         timeLeft = typeof saved.timeLeft === 'number' ? saved.timeLeft : TOTAL_TIME;
         isRunning = false;
+        timesupModal.classList.add('hidden');
+        resetModal.classList.add('hidden');
 
         if (remainingNames.length === 0 && currentName === null) {
           nameDisplayEl.textContent = 'Bowl Empty!';
           nameDisplayEl.className = 'name-display celebrity';
-          subHintEl.textContent = 'All ' + NAMES.length + ' names have been drawn.';
+          subHintEl.textContent = 'All ' + totalInSet + ' names have been drawn.';
           subHintEl.classList.remove('hidden');
           playAgainBtn.classList.remove('hidden');
+          timerBtnIcon.textContent = '▶';
           timerBtnText.textContent = 'Start';
+          timerToggleBtn.classList.remove('running');
         } else if (currentName !== null && timeLeft > 0 && timeLeft < TOTAL_TIME) {
-          // Restored mid-round: keep name hidden until Resume is pressed
           timerBtnIcon.textContent = '▶';
           timerBtnText.textContent = 'Resume';
+          timerToggleBtn.classList.remove('running');
           nameDisplayEl.textContent = 'Paused — Press Resume to continue';
           nameDisplayEl.className = 'name-display';
-          subHintEl.textContent = 'Saved progress restored';
+          subHintEl.textContent = 'Saved ' + getSetLabel(activeSetKey) + ' progress restored';
           subHintEl.classList.remove('hidden');
+          playAgainBtn.classList.add('hidden');
         } else {
           timerBtnIcon.textContent = '▶';
           timerBtnText.textContent = 'Start';
+          timerToggleBtn.classList.remove('running');
           nameDisplayEl.textContent = 'Press Start to draw your first name';
           nameDisplayEl.className = 'name-display';
           subHintEl.textContent = 'Press Start above to begin the 60s timer';
           subHintEl.classList.remove('hidden');
+          playAgainBtn.classList.add('hidden');
         }
 
+        updateSetSelectorUI();
         updateTimerUI();
         updateUI();
       }
@@ -996,10 +1274,10 @@
           pauseTimer(false);
           nameDisplayEl.textContent = 'Bowl Empty!';
           nameDisplayEl.className = 'name-display celebrity';
-          subHintEl.textContent = 'All ' + NAMES.length + ' names have been drawn.';
+          subHintEl.textContent = 'All ' + SETS[activeSetKey].length + ' names have been drawn.';
           subHintEl.classList.remove('hidden');
           playAgainBtn.classList.remove('hidden');
-          saveState();
+          saveSetState(activeSetKey);
           updateUI();
           return;
         }
@@ -1011,14 +1289,14 @@
         subHintEl.classList.add('hidden');
         playAgainBtn.classList.add('hidden');
         triggerPop();
-        saveState();
+        saveSetState(activeSetKey);
         updateUI();
       }
 
       function startTimer() {
         unlockAudio();
         if (remainingNames.length === 0 && currentName === null) {
-          initFreshGame();
+          initFreshSet(activeSetKey);
         }
         if (timeLeft <= 0) {
           timeLeft = TOTAL_TIME;
@@ -1039,7 +1317,7 @@
           subHintEl.textContent = '';
           subHintEl.classList.add('hidden');
           triggerPop();
-          saveState();
+          saveSetState(activeSetKey);
           updateUI();
         }
 
@@ -1048,7 +1326,7 @@
         clearInterval(timerInterval);
         timerInterval = setInterval(function () {
           timeLeft--;
-          saveState();
+          saveSetState(activeSetKey);
           updateTimerUI();
 
           if (timeLeft > 0 && timeLeft <= 5) {
@@ -1068,7 +1346,7 @@
               navigator.vibrate([300, 100, 300, 100, 400]);
             }
 
-            saveState();
+            saveSetState(activeSetKey);
             updateUI();
             timesupModal.classList.remove('hidden');
           }
@@ -1089,7 +1367,7 @@
           subHintEl.textContent = 'The current name is hidden while paused';
           subHintEl.classList.remove('hidden');
         }
-        saveState();
+        saveSetState(activeSetKey);
         updateUI();
       }
 
@@ -1112,7 +1390,7 @@
         playAgainBtn.classList.add('hidden');
         timesupModal.classList.add('hidden');
 
-        saveState();
+        saveSetState(activeSetKey);
         updateTimerUI();
         updateUI();
       }
@@ -1120,6 +1398,10 @@
       // =====================================================================
       // 9. EVENT LISTENERS
       // =====================================================================
+      setBtnSet1.addEventListener('click', function () { switchSet('set1'); });
+      setBtnSet2.addEventListener('click', function () { switchSet('set2'); });
+      setBtnCombined.addEventListener('click', function () { switchSet('combined'); });
+
       timerToggleBtn.addEventListener('click', function () {
         if (isRunning) {
           pauseTimer(true);
@@ -1150,15 +1432,18 @@
       });
 
       btnNextRound.addEventListener('click', resetRound);
-      playAgainBtn.addEventListener('click', initFreshGame);
+      playAgainBtn.addEventListener('click', function () { initFreshSet(activeSetKey); });
 
       btnResetGame.addEventListener('click', function () {
+        resetModalTextEl.textContent = 'This will clear saved progress and reshuffle ' + getSetLabel(activeSetKey) + '.';
         resetModal.classList.remove('hidden');
       });
       btnResetCancel.addEventListener('click', function () {
         resetModal.classList.add('hidden');
       });
-      btnResetConfirm.addEventListener('click', initFreshGame);
+      btnResetConfirm.addEventListener('click', function () {
+        initFreshSet(activeSetKey);
+      });
 
       // Keyboard shortcuts (locked unless timer is actively running)
       document.addEventListener('keydown', function (e) {
@@ -1174,8 +1459,8 @@
         }
       });
 
-      // Initialize from saved state or start fresh
-      restoreOrInitGame();
+      // Initialize active set from saved state or start fresh
+      switchSet(activeSetKey);
     })();
   </script>
 </body>
