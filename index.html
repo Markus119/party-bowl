@@ -12,7 +12,6 @@
       --bg-top: #14192b;
       --bg-bottom: #090c14;
       --surface: rgba(255, 255, 255, 0.055);
-      --surface-strong: rgba(255, 255, 255, 0.09);
       --border: rgba(255, 255, 255, 0.11);
       --text: #f5f7ff;
       --muted: #9aa6c7;
@@ -53,12 +52,16 @@
       align-items: center;
       gap: 10px;
     }
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #8da6ff, #55e6a5);
-      box-shadow: 0 0 14px var(--primary-glow);
+    .bowl-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(108, 140, 255, 0.28), rgba(85, 230, 165, 0.18));
+      border: 1px solid rgba(150, 178, 255, 0.38);
+      box-shadow: 0 0 18px var(--primary-glow);
+      color: #dce6ff;
     }
     .title {
       font-size: 1.25rem;
@@ -66,8 +69,11 @@
       letter-spacing: -0.01em;
     }
     .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
@@ -102,30 +108,34 @@
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
     .stat {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 10px 6px;
+      padding: 10px 8px;
       text-align: center;
       backdrop-filter: blur(10px);
     }
-    .stat-val {
-      font-size: 1.25rem;
-      font-weight: 800;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-lbl {
-      margin-top: 3px;
-      font-size: 0.66rem;
+    .stat-top {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--muted);
+    }
+    .stat-val {
+      margin-top: 4px;
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
     }
     .stage {
       flex: 1;
@@ -180,6 +190,10 @@
       font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       transition: transform 0.08s ease, opacity 0.16s ease;
     }
     .btn:active:not(:disabled) { transform: scale(0.98); }
@@ -204,6 +218,9 @@
       padding-top: 2px;
     }
     .btn-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       background: rgba(255, 107, 122, 0.08);
       color: #ff9aa5;
       border: 1px solid rgba(255, 107, 122, 0.28);
@@ -213,16 +230,39 @@
       font-weight: 700;
       cursor: pointer;
     }
+    svg.ico {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+    .bowl-badge svg.ico {
+      width: 20px;
+      height: 20px;
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">
       <div class="brand">
-        <span class="brand-dot"></span>
+        <div class="bowl-badge" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h18" />
+            <path d="M5 12a7 7 0 0 0 14 0" />
+            <path d="M8 21h8" />
+            <path d="M8 8l2-3" />
+            <path d="M16 8l-2-3" />
+          </svg>
+        </div>
         <div class="title">Party Bowl</div>
       </div>
-      <div class="pill" id="remainingPill">0 left</div>
+      <div class="pill" id="remainingPill">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="5" width="16" height="14" rx="3" />
+          <path d="M8 9h8" />
+        </svg>
+        <span id="remainingText">0 left</span>
+      </div>
     </div>
 
     <div class="segmented">
@@ -232,10 +272,36 @@
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="stat-val" id="timerVal">60</div><div class="stat-lbl">Time</div></div>
-      <div class="stat"><div class="stat-val" id="gotVal">0</div><div class="stat-lbl">Got It</div></div>
-      <div class="stat"><div class="stat-val" id="skipVal">0</div><div class="stat-lbl">Skipped</div></div>
-      <div class="stat"><div class="stat-val" id="skipsLeftVal">3</div><div class="stat-lbl">Skips</div></div>
+      <div class="stat">
+        <div class="stat-top">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 1.5" />
+            <path d="M9.5 2h5" />
+          </svg>
+          <span>Time</span>
+        </div>
+        <div class="stat-val" id="timerVal">60</div>
+      </div>
+      <div class="stat">
+        <div class="stat-top">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <span>Got It</span>
+        </div>
+        <div class="stat-val" id="gotVal">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-top">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17l6-5-6-5v10Z" />
+            <path d="M13 17l6-5-6-5v10Z" />
+          </svg>
+          <span>Skipped</span>
+        </div>
+        <div class="stat-val" id="skipVal">0 / 3</div>
+      </div>
     </div>
 
     <div class="stage">
@@ -245,13 +311,35 @@
     </div>
 
     <div class="actions">
-      <button class="btn btn-primary" id="toggleBtn" onclick="toggleRound()">Start Round</button>
-      <button class="btn btn-got" id="gotBtn" onclick="handleGotIt()" disabled>Got It</button>
-      <button class="btn btn-skip" id="skipBtn" onclick="handleSkip()" disabled>Skip</button>
+      <button class="btn btn-primary" id="toggleBtn" onclick="toggleRound()">
+        <svg class="ico" id="toggleIcon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+        </svg>
+        <span id="toggleLabel">Start Round</span>
+      </button>
+      <button class="btn btn-got" id="gotBtn" onclick="handleGotIt()" disabled>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+        <span>Got It</span>
+      </button>
+      <button class="btn btn-skip" id="skipBtn" onclick="handleSkip()" disabled>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17l6-5-6-5v10Z" />
+          <path d="M13 17l6-5-6-5v10Z" />
+        </svg>
+        <span>Skip</span>
+      </button>
     </div>
 
     <div class="footer">
-      <button class="btn-reset" onclick="resetCurrentSet()">Reset Set</button>
+      <button class="btn-reset" onclick="resetCurrentSet()">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Reset Set</span>
+      </button>
     </div>
   </div>
 
@@ -704,22 +792,35 @@
       advanceCard(true);
     }
 
+    function setToggleIcon(isRunning) {
+      const icon = document.getElementById('toggleIcon');
+      if (!icon) return;
+      if (isRunning) {
+        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('fill', 'currentColor');
+        icon.innerHTML = '<rect x="6" y="5" width="4.5" height="14" rx="1.2" /><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" />';
+      } else {
+        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('fill', 'currentColor');
+        icon.innerHTML = '<path d="M8 5.5v13l11-6.5-11-6.5Z" />';
+      }
+    }
+
     function renderUI() {
       document.querySelectorAll('.seg-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.set === currentSetKey);
       });
 
       const remaining = Math.max(0, deck.length - currentIndex);
-      document.getElementById('remainingPill').textContent = `${remaining} left`;
+      document.getElementById('remainingText').textContent = `${remaining} left`;
       document.getElementById('timerVal').textContent = timeLeft;
       document.getElementById('gotVal').textContent = gotIt;
-      document.getElementById('skipVal').textContent = skipped;
-      document.getElementById('skipsLeftVal').textContent = Math.max(0, MAX_SKIPS - skipsUsed);
+      document.getElementById('skipVal').textContent = `${skipsUsed} / ${MAX_SKIPS}`;
 
       const badge = document.getElementById('catBadge');
       const wordEl = document.getElementById('wordText');
       const subEl = document.getElementById('subText');
-      const toggleBtn = document.getElementById('toggleBtn');
+      const toggleLabel = document.getElementById('toggleLabel');
       const gotBtn = document.getElementById('gotBtn');
       const skipBtn = document.getElementById('skipBtn');
 
@@ -732,7 +833,8 @@
           badge.style.display = 'none';
         }
         subEl.textContent = 'Round running';
-        toggleBtn.textContent = 'Pause Round';
+        toggleLabel.textContent = 'Pause Round';
+        setToggleIcon(true);
         gotBtn.disabled = false;
         skipBtn.disabled = skipsUsed >= MAX_SKIPS;
       } else {
@@ -741,7 +843,8 @@
         subEl.textContent = currentCard
           ? 'Tap Start Round to reveal current card'
           : 'No cards left – Reset Set';
-        toggleBtn.textContent = timeLeft === 0 ? 'Next Round (60s)' : 'Start Round';
+        toggleLabel.textContent = timeLeft === 0 ? 'Next Round (60s)' : 'Start Round';
+        setToggleIcon(false);
         gotBtn.disabled = true;
         skipBtn.disabled = true;
       }
