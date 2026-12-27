@@ -1463,5 +1463,97 @@
       switchSet(activeSetKey);
     })();
   </script>
+
+  <script>
+    // Pull-to-refresh auf Android/Chrome zusätzlich per Style unterdrücken
+    document.documentElement.style.overscrollBehaviorY = 'none';
+    document.body.style.overscrollBehaviorY = 'none';
+
+    const ACTIVE_SET_KEY = 'party_bowl_active_set';
+    const STATE_KEY_PREFIX = 'party_bowl_pwa_state_v2_';
+
+    // Hinweis: SET1_VERBATIM und SETS.set2 / SETS.combined bleiben unverändert,
+    // falls sie bei dir in einer eigenen Datei oder weiter oben stehen.
+    // Falls nicht, lasse deinen bestehenden NAMES/SETS-Block stehen und
+    // ersetze ab der State-Logik darunter.
+
+    function getStateKey(setKey) {
+      return STATE_KEY_PREFIX + (setKey || currentSetKey || 'set2');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(ACTIVE_SET_KEY, currentSetKey);
+        const payload = {
+          setKey: currentSetKey,
+          deck: Array.isArray(deck) ? deck : [],
+          currentIndex: typeof currentIndex === 'number' ? currentIndex : 0,
+          currentCard: typeof currentCard === 'string' ? currentCard : null,
+          gotIt: typeof gotIt === 'number' ? gotIt : 0,
+          skipped: typeof skipped === 'number' ? skipped : 0,
+          skipsUsed: typeof skipsUsed === 'number' ? skipsUsed : 0,
+          timeLeft: typeof timeLeft === 'number' ? timeLeft : 60,
+          roundActive: Boolean(roundActive),
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(getStateKey(currentSetKey), JSON.stringify(payload));
+      } catch (e) {
+        console.warn('saveState failed:', e);
+      }
+    }
+
+    function loadState(setKey) {
+      try {
+        const raw = localStorage.getItem(getStateKey(setKey));
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.deck) || parsed.deck.length === 0) {
+          return false;
+        }
+        deck = parsed.deck;
+        currentIndex = typeof parsed.currentIndex === 'number' ? parsed.currentIndex : 0;
+        currentCard = typeof parsed.currentCard === 'string' ? parsed.currentCard : (deck[currentIndex] || null);
+        gotIt = typeof parsed.gotIt === 'number' ? parsed.gotIt : 0;
+        skipped = typeof parsed.skipped === 'number' ? parsed.skipped : 0;
+        skipsUsed = typeof parsed.skipsUsed === 'number' ? parsed.skipsUsed : 0;
+        timeLeft = typeof parsed.timeLeft === 'number' ? parsed.timeLeft : 60;
+        roundActive = false; // Nach Reload immer sicher pausiert starten
+        return true;
+      } catch (e) {
+        console.warn('loadState failed:', e);
+        return false;
+      }
+    }
+
+    function restoreAppState() {
+      const savedSet = localStorage.getItem(ACTIVE_SET_KEY);
+      if (savedSet && typeof SETS !== 'undefined' && SETS[savedSet]) {
+        currentSetKey = savedSet;
+      }
+      const restored = loadState(currentSetKey);
+      if (!restored && typeof initSet === 'function') {
+        initSet(currentSetKey, false);
+        saveState();
+      } else {
+        if (typeof updateSetButtons === 'function') updateSetButtons();
+        if (typeof renderUI === 'function') renderUI();
+      }
+    }
+
+    // Bei jedem Verlassen, App-Wechsel oder Reload sofort speichern
+    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        saveState();
+      }
+    });
+
+    // Beim Laden zuerst den gespeicherten Stand wiederherstellen
+    document.addEventListener('DOMContentLoaded', () => {
+      restoreAppState();
+    });
+  </script>
+
 </body>
 </html>
